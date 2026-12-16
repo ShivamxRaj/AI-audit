@@ -13,8 +13,6 @@ import uuid
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-import httpx
-
 
 def simulate_verdict(
     gold_label: str,
@@ -110,6 +108,8 @@ def run_standin(
     seed: int = 42,
 ) -> dict[str, int]:
     """Post simulated runs for all cases in cases_path to POST /api/v1/runs."""
+    import httpx
+
     cases = json.loads(cases_path.read_text(encoding="utf-8"))
     rng = random.Random(seed)
     counts = {"posted": 0, "TP": 0, "FP": 0, "TN": 0, "FN": 0, "unscored": 0}
