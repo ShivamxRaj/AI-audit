@@ -48,7 +48,7 @@ export function App() {
       <header className="topbar">
         <div>
           <strong>AI Agent Audit &amp; Accuracy Dashboard</strong>{" "}
-          <span style={{ color: "#94a3b8", fontSize: "0.85rem" }}>
+          <span className="user-meta">
             ({user.name} · {user.role})
           </span>
         </div>
@@ -108,13 +108,13 @@ function LoginPage({ onLogin }: { onLogin: (user: User) => void }) {
   };
 
   return (
-    <div className="container" style={{ maxWidth: 420, marginTop: "4rem" }}>
+    <div className="container login-container">
       <div className="card">
-        <h2 style={{ marginTop: 0 }}>Sign In</h2>
-        <p style={{ color: "#475569", fontSize: "0.9rem" }}>
+        <h2 className="mt-0">Sign In</h2>
+        <p className="subtext">
           Internal demo dashboard. Contact admin for an account.
         </p>
-        <form onSubmit={handleSubmit} style={{ display: "grid", gap: "0.75rem" }}>
+        <form onSubmit={handleSubmit} className="stack-form">
           <input
             type="email"
             placeholder="Email"
@@ -158,7 +158,7 @@ function RunListPage({ onOpenRun }: { onOpenRun: (runId: string) => void }) {
 
   return (
     <div className="card">
-      <h2 style={{ marginTop: 0 }}>Agent Runs ({total})</h2>
+      <h2 className="mt-0">Agent Runs ({total})</h2>
       <div className="controls">
         <input
           type="text"
@@ -243,12 +243,12 @@ function RunDetailPage({ runId, onBack }: { runId: string; onBack: () => void })
 
   return (
     <div>
-      <button className="btn secondary" onClick={onBack} style={{ marginBottom: "1rem" }}>
+      <button className="btn secondary mb-1" onClick={onBack}>
         ← Back to Run List
       </button>
 
       <div className="card">
-        <h2 style={{ marginTop: 0 }}>
+        <h2 className="mt-0">
           Run {detail.run_id}{" "}
           <span className={`badge badge-${detail.outcome_class}`}>{detail.outcome_class}</span>
         </h2>
@@ -287,8 +287,8 @@ function RunDetailPage({ runId, onBack }: { runId: string; onBack: () => void })
       </div>
 
       <div className="card">
-        <h3 style={{ marginTop: 0 }}>Analyst Feedback (Does not overwrite Gold Label)</h3>
-        <form onSubmit={handleFeedback} style={{ display: "grid", gap: "0.75rem", maxWidth: 480 }}>
+        <h3 className="mt-0">Analyst Feedback (Does not overwrite Gold Label)</h3>
+        <form onSubmit={handleFeedback} className="stack-form-narrow">
           <select value={verdict} onChange={(e) => setVerdict(e.target.value as "right" | "wrong")}>
             <option value="right">Right</option>
             <option value="wrong">Wrong</option>
@@ -305,7 +305,7 @@ function RunDetailPage({ runId, onBack }: { runId: string; onBack: () => void })
         </form>
 
         {detail.feedback.length > 0 && (
-          <ul style={{ marginTop: "1rem" }}>
+          <ul className="mt-1">
             {detail.feedback.map((fb) => (
               <li key={fb.id}>
                 <strong>{fb.verdict.toUpperCase()}</strong> by {fb.user_name} at {fb.created_at}
@@ -344,8 +344,8 @@ function MetricsPage() {
   return (
     <div>
       <div className="card">
-        <h2 style={{ marginTop: 0 }}>Scorecard Snapshot</h2>
-        <p style={{ color: "#475569", fontSize: "0.9rem" }}>
+        <h2 className="mt-0">Scorecard Snapshot</h2>
+        <p className="subtext">
           Agent: {m.agent_id} ({m.agent_version}) · Dataset: {m.dataset_id} ({m.dataset_version}) ·
           Generated: {m.generated_at}
         </p>
@@ -404,7 +404,7 @@ function MissedAttacksPage({ onOpenRun }: { onOpenRun: (runId: string) => void }
 
   return (
     <div className="card">
-      <h2 style={{ marginTop: 0 }}>Missed Attacks — False Negatives ({total})</h2>
+      <h2 className="mt-0">Missed Attacks — False Negatives ({total})</h2>
       {error && <div className="error-text">{error}</div>}
       {items.length === 0 ? (
         <p>no missed attacks in this set</p>
@@ -445,7 +445,19 @@ function AdminPage() {
   const [password, setPassword] = useState("");
   const [keyName, setKeyName] = useState("");
   const [createdKey, setCreatedKey] = useState<string | null>(null);
+  const [keys, setKeys] = useState<
+    Array<{ id: string; name: string; prefix: string; revoked_at: string | null; created_at: string }>
+  >([]);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
+
+  const loadKeys = () => {
+    api
+      .listAgentKeys()
+      .then((res) => setKeys(res.items))
+      .catch((err) => setStatusMsg(err instanceof Error ? err.message : "Failed to load keys"));
+  };
+
+  useEffect(loadKeys, []);
 
   const handleCreateUser = async (e: FormEvent) => {
     e.preventDefault();
@@ -468,16 +480,28 @@ function AdminPage() {
       const res = await api.createAgentKey(keyName);
       setCreatedKey(`${res.prefix}... -> ${res.key}`);
       setKeyName("");
+      loadKeys();
     } catch (err) {
       setStatusMsg(err instanceof Error ? err.message : "Failed");
     }
   };
 
+  const handleRevokeKey = async (id: string) => {
+    setStatusMsg(null);
+    try {
+      await api.revokeAgentKey(id);
+      setStatusMsg("Agent key revoked.");
+      loadKeys();
+    } catch (err) {
+      setStatusMsg(err instanceof Error ? err.message : "Failed to revoke key");
+    }
+  };
+
   return (
-    <div style={{ display: "grid", gap: "1rem" }}>
+    <div className="stack-grid">
       {statusMsg && <div className="card">{statusMsg}</div>}
       <div className="card">
-        <h3 style={{ marginTop: 0 }}>Create User</h3>
+        <h3 className="mt-0">Create User</h3>
         <form onSubmit={handleCreateUser} className="controls">
           <input type="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} required />
           <input type="text" placeholder="Name" value={name} onChange={(e) => setName(e.target.value)} required />
@@ -498,7 +522,7 @@ function AdminPage() {
       </div>
 
       <div className="card">
-        <h3 style={{ marginTop: 0 }}>Issue Agent Key</h3>
+        <h3 className="mt-0">Issue &amp; Revoke Agent Keys</h3>
         <form onSubmit={handleCreateKey} className="controls">
           <input
             type="text"
@@ -511,6 +535,35 @@ function AdminPage() {
         </form>
         {createdKey && (
           <pre className="plain-text">Copy once (stored hashed): {createdKey}</pre>
+        )}
+
+        {keys.length > 0 && (
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Prefix</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {keys.map((k) => (
+                <tr key={k.id}>
+                  <td>{k.name}</td>
+                  <td><code>{k.prefix}...</code></td>
+                  <td>{k.revoked_at ? `Revoked (${k.revoked_at})` : "Active"}</td>
+                  <td>
+                    {!k.revoked_at && (
+                      <button className="btn danger" onClick={() => handleRevokeKey(k.id)}>
+                        Revoke
+                      </button>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         )}
       </div>
     </div>

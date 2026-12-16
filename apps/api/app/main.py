@@ -601,6 +601,26 @@ def admin_create_agent_key(
     return {"id": key.id, "name": key.name, "prefix": key.prefix, "key": raw_key}
 
 
+@app.get("/api/v1/admin/agent-keys")
+def admin_list_agent_keys(
+    _admin: User = Depends(require_role("admin")),
+    db: Session = Depends(get_db),
+):
+    keys = db.query(AgentKey).order_by(AgentKey.created_at.desc()).all()
+    return {
+        "items": [
+            {
+                "id": k.id,
+                "name": k.name,
+                "prefix": k.prefix,
+                "revoked_at": k.revoked_at.isoformat() if k.revoked_at else None,
+                "created_at": k.created_at.isoformat(),
+            }
+            for k in keys
+        ]
+    }
+
+
 @app.post("/api/v1/admin/agent-keys/{key_id}/revoke")
 def admin_revoke_agent_key(
     key_id: str,

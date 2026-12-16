@@ -104,12 +104,20 @@ def test_rbac_matrix(client: TestClient) -> None:
     )
     assert client.post("/api/v1/admin/agent-keys", json={"name": "k1"}).status_code == 403
 
-    # Admin can create and revoke agent keys
+    # Admin can create, list, and revoke agent keys
     _login(client, "admin@company.local", "AdminPass123!")
     key_res = client.post("/api/v1/admin/agent-keys", json={"name": "standin-dev"})
     assert key_res.status_code == 201
     key_data = key_res.json()
     assert key_data["key"].startswith("agk_")
+
+    listed = client.get("/api/v1/admin/agent-keys")
+    assert listed.status_code == 200
+    assert any(k["id"] == key_data["id"] and "key" not in k for k in listed.json()["items"])
+
+    revoked = client.post(f"/api/v1/admin/agent-keys/{key_data['id']}/revoke")
+    assert revoked.status_code == 200
+    assert revoked.json()["revoked"] is True
 
 
 def test_ingest_idempotency_html_strip_and_metrics_consistency(client: TestClient) -> None:

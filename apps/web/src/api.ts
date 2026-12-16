@@ -122,6 +122,16 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ name }),
     }),
+  listAgentKeys: () =>
+    request<{
+      items: Array<{
+        id: string;
+        name: string;
+        prefix: string;
+        revoked_at: string | null;
+        created_at: string;
+      }>;
+    }>("/api/v1/admin/agent-keys"),
   revokeAgentKey: (id: string) =>
     request<{ id: string; revoked: boolean }>(`/api/v1/admin/agent-keys/${encodeURIComponent(id)}/revoke`, {
       method: "POST",
