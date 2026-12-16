@@ -20,7 +20,7 @@ if str(REPO_ROOT) not in sys.path:
 from packages.scorer import classify_run, compute_metrics  # noqa: E402
 
 from .config import settings
-from .db import Base, engine, get_db
+from .db import Base, SessionLocal, engine, get_db
 from .models import (
     AdminAuditLog,
     AgentKey,
@@ -126,7 +126,77 @@ def _recompute_snapshot(
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     Base.metadata.create_all(bind=engine)
+    if settings.auto_seed_demo:
+        _seed_demo_if_empty()
     yield
+
+
+def _seed_demo_if_empty() -> None:
+    """Populate fixture-20, demo users, and 20 stand-in runs once on an empty DB."""
+    import random
+    import uuid
+    from .seed import seed_cases_from_file
+    from apps.standin.standin import build_run_payload
+
+    fixture_path = REPO_ROOT / "ops" / "seed" / "fixture-20.json"
+    if not fixture_path.is_file():
+        return
+
+    with SessionLocal() as db:
+        if db.query(User).count() > 0:
+            return
+
+        seed_cases_from_file(db, fixture_path)
+        demo_users = [
+            ("admin@company.local", "Demo Admin", "admin", "AdminLocal123!"),
+            ("analyst@company.local", "Demo Analyst", "analyst", "AnalystLocal123!"),
+            ("manager@company.local", "Demo Manager", "manager", "ManagerLocal123!"),
+        ]
+        admin_user: User | None = None
+        for email, name, role, password in demo_users:
+            u = User(email=email, name=name, role=role, password_hash=hash_password(password))
+            db.add(u)
+            db.flush()
+            if role == "admin":
+                admin_user = u
+
+        if admin_user is not None:
+            _raw, prefix, key_hash = generate_agent_key()
+            db.add(AgentKey(name="demo-standin", prefix=prefix, key_hash=key_hash, created_by=admin_user.id))
+
+        cases = json.loads(fixture_path.read_text(encoding="utf-8"))
+        rng = random.Random(42)
+        for idx, case in enumerate(cases):
+            payload = build_run_payload(
+                case=case,
+                agent_id="standin",
+                agent_version="0.1.0",
+                rng=rng,
+                fn_rate=0.15,
+                fp_rate=0.05,
+                unscored_rate=0.05,
+                offset_seconds=idx,
+            )
+            outcome = classify_run(case["gold_label"], payload["predicted_label"], payload["status"])
+            db.add(
+                AgentRun(
+                    run_id=payload["run_id"] or str(uuid.uuid4()),
+                    agent_id=payload["agent_id"],
+                    agent_version=payload["agent_version"],
+                    case_id=case["case_id"],
+                    started_at=payload["started_at"],
+                    ended_at=payload["ended_at"],
+                    status=payload["status"],
+                    predicted_label=payload["predicted_label"],
+                    confidence=payload["confidence"],
+                    outcome_class=outcome,
+                    steps_json=json.dumps(payload["steps"]),
+                    evidence_json=json.dumps(payload["evidence"]),
+                )
+            )
+        db.flush()
+        _recompute_snapshot(db, "standin", "0.1.0", "fixture-20", "2026-12-15.1")
+        db.commit()
 
 
 app = FastAPI(title="AI Agent Audit & Accuracy Dashboard API", version="1.0.0", lifespan=lifespan)

@@ -20,6 +20,7 @@ class Settings:
     session_ttl_seconds: int = int(os.getenv("SESSION_TTL_SECONDS", str(8 * 3600)))
     cookie_secure: bool = os.getenv("COOKIE_SECURE", "false").lower() == "true"
     serve_web_dist: bool = os.getenv("SERVE_WEB_DIST", "false").lower() == "true"
+    auto_seed_demo: bool = os.getenv("AUTO_SEED_DEMO", "false").lower() == "true"
     max_ingest_bytes: int = int(os.getenv("MAX_INGEST_BYTES", str(256 * 1024)))
     max_failed_logins: int = int(os.getenv("MAX_FAILED_LOGINS", "5"))
     lockout_seconds: int = int(os.getenv("LOCKOUT_SECONDS", "300"))

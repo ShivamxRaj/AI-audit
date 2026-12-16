@@ -22,3 +22,5 @@ services:
         value: "true"
       - key: SERVE_WEB_DIST
         value: "true"
+      - key: AUTO_SEED_DEMO
+        value: "true"
