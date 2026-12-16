@@ -1,0 +1,518 @@
+import { FormEvent, useEffect, useState } from "react";
+import {
+  api,
+  MetricsSnapshot,
+  MissedAttack,
+  Role,
+  RunDetail,
+  RunSummary,
+  User,
+} from "./api";
+
+type Page = "runs" | "detail" | "metrics" | "missed" | "admin";
+
+function formatPct(value: number | null): string {
+  if (value === null) return "n/a";
+  return `${(value * 100).toFixed(1)}%`;
+}
+
+export function App() {
+  const [user, setUser] = useState<User | null>(null);
+  const [authChecked, setAuthChecked] = useState(false);
+  const [page, setPage] = useState<Page>("runs");
+  const [selectedRunId, setSelectedRunId] = useState<string | null>(null);
+
+  useEffect(() => {
+    api
+      .me()
+      .then(setUser)
+      .catch(() => setUser(null))
+      .finally(() => setAuthChecked(true));
+  }, []);
+
+  if (!authChecked) {
+    return <div className="container">Loading...</div>;
+  }
+
+  if (!user) {
+    return <LoginPage onLogin={(u) => setUser(u)} />;
+  }
+
+  const openRun = (runId: string) => {
+    setSelectedRunId(runId);
+    setPage("detail");
+  };
+
+  return (
+    <div>
+      <header className="topbar">
+        <div>
+          <strong>AI Agent Audit &amp; Accuracy Dashboard</strong>{" "}
+          <span style={{ color: "#94a3b8", fontSize: "0.85rem" }}>
+            ({user.name} · {user.role})
+          </span>
+        </div>
+        <nav className="nav">
+          <button className={page === "runs" ? "active" : ""} onClick={() => setPage("runs")}>
+            Run List
+          </button>
+          <button className={page === "metrics" ? "active" : ""} onClick={() => setPage("metrics")}>
+            Metrics
+          </button>
+          <button className={page === "missed" ? "active" : ""} onClick={() => setPage("missed")}>
+            Missed Attacks
+          </button>
+          {user.role === "admin" && (
+            <button className={page === "admin" ? "active" : ""} onClick={() => setPage("admin")}>
+              Admin
+            </button>
+          )}
+          <button
+            onClick={async () => {
+              await api.logout();
+              setUser(null);
+            }}
+          >
+            Logout
+          </button>
+        </nav>
+      </header>
+
+      <main className="container">
+        {page === "runs" && <RunListPage onOpenRun={openRun} />}
+        {page === "detail" && selectedRunId && (
+          <RunDetailPage runId={selectedRunId} onBack={() => setPage("runs")} />
+        )}
+        {page === "metrics" && <MetricsPage />}
+        {page === "missed" && <MissedAttacksPage onOpenRun={openRun} />}
+        {page === "admin" && user.role === "admin" && <AdminPage />}
+      </main>
+    </div>
+  );
+}
+
+function LoginPage({ onLogin }: { onLogin: (user: User) => void }) {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    try {
+      const loggedIn = await api.login(email, password);
+      onLogin(loggedIn);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Login failed");
+    }
+  };
+
+  return (
+    <div className="container" style={{ maxWidth: 420, marginTop: "4rem" }}>
+      <div className="card">
+        <h2 style={{ marginTop: 0 }}>Sign In</h2>
+        <p style={{ color: "#475569", fontSize: "0.9rem" }}>
+          Internal demo dashboard. Contact admin for an account.
+        </p>
+        <form onSubmit={handleSubmit} style={{ display: "grid", gap: "0.75rem" }}>
+          <input
+            type="email"
+            placeholder="Email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
+          <input
+            type="password"
+            placeholder="Password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+          />
+          {error && <div className="error-text">{error}</div>}
+          <button type="submit" className="btn">
+            Login
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+function RunListPage({ onOpenRun }: { onOpenRun: (runId: string) => void }) {
+  const [runs, setRuns] = useState<RunSummary[]>([]);
+  const [total, setTotal] = useState(0);
+  const [caseId, setCaseId] = useState("");
+  const [outcomeClass, setOutcomeClass] = useState("");
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    api
+      .listRuns({ case_id: caseId || undefined, outcome_class: outcomeClass || undefined, limit: 100 })
+      .then((res) => {
+        setRuns(res.items);
+        setTotal(res.total);
+      })
+      .catch((err) => setError(err instanceof Error ? err.message : "Failed to load runs"));
+  }, [caseId, outcomeClass]);
+
+  return (
+    <div className="card">
+      <h2 style={{ marginTop: 0 }}>Agent Runs ({total})</h2>
+      <div className="controls">
+        <input
+          type="text"
+          placeholder="Search case_id..."
+          value={caseId}
+          onChange={(e) => setCaseId(e.target.value)}
+        />
+        <select value={outcomeClass} onChange={(e) => setOutcomeClass(e.target.value)}>
+          <option value="">All classes</option>
+          <option value="TP">TP</option>
+          <option value="FP">FP</option>
+          <option value="TN">TN</option>
+          <option value="FN">FN (Missed Attack)</option>
+          <option value="unscored">unscored</option>
+        </select>
+      </div>
+      {error && <div className="error-text">{error}</div>}
+      {runs.length === 0 ? (
+        <p>No runs found.</p>
+      ) : (
+        <table>
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Agent</th>
+              <th>Case ID</th>
+              <th>Predicted</th>
+              <th>Gold</th>
+              <th>Outcome</th>
+            </tr>
+          </thead>
+          <tbody>
+            {runs.map((r) => (
+              <tr key={r.run_id} className="clickable" onClick={() => onOpenRun(r.run_id)}>
+                <td>{r.started_at}</td>
+                <td>
+                  {r.agent_id} ({r.agent_version})
+                </td>
+                <td>{r.case_id ?? "—"}</td>
+                <td>{r.predicted_label}</td>
+                <td>{r.gold_label ?? "—"}</td>
+                <td>
+                  <span className={`badge badge-${r.outcome_class}`}>{r.outcome_class}</span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </div>
+  );
+}
+
+function RunDetailPage({ runId, onBack }: { runId: string; onBack: () => void }) {
+  const [detail, setDetail] = useState<RunDetail | null>(null);
+  const [verdict, setVerdict] = useState<"right" | "wrong">("right");
+  const [comment, setComment] = useState("");
+  const [error, setError] = useState<string | null>(null);
+
+  const load = () => {
+    api
+      .getRun(runId)
+      .then(setDetail)
+      .catch((err) => setError(err instanceof Error ? err.message : "Failed to load run"));
+  };
+
+  useEffect(load, [runId]);
+
+  const handleFeedback = async (e: FormEvent) => {
+    e.preventDefault();
+    try {
+      await api.submitFeedback(runId, verdict, comment);
+      setComment("");
+      load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to save feedback");
+    }
+  };
+
+  if (error) return <div className="error-text">{error}</div>;
+  if (!detail) return <div>Loading run...</div>;
+
+  return (
+    <div>
+      <button className="btn secondary" onClick={onBack} style={{ marginBottom: "1rem" }}>
+        ← Back to Run List
+      </button>
+
+      <div className="card">
+        <h2 style={{ marginTop: 0 }}>
+          Run {detail.run_id}{" "}
+          <span className={`badge badge-${detail.outcome_class}`}>{detail.outcome_class}</span>
+        </h2>
+        <p>
+          <strong>Predicted:</strong> {detail.predicted_label} | <strong>Gold Label:</strong>{" "}
+          {detail.gold_label ?? "missing"} | <strong>Status:</strong> {detail.status}
+        </p>
+
+        {detail.input && (
+          <div>
+            <h3>Alert Input (Plain Text)</h3>
+            <p>
+              <strong>{detail.input.title}</strong> ({detail.input.channel})
+            </p>
+            <pre className="plain-text">{detail.input.body}</pre>
+          </div>
+        )}
+
+        <h3>Steps</h3>
+        <ol>
+          {detail.steps.map((s) => (
+            <li key={s.seq}>
+              <strong>[{s.type}] {s.name}:</strong> {s.detail}
+            </li>
+          ))}
+        </ol>
+
+        <h3>Claimed Evidence</h3>
+        <ul>
+          {detail.evidence.map((ev, i) => (
+            <li key={i}>
+              {ev.claim} (<code>{ev.source_ref}</code>)
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div className="card">
+        <h3 style={{ marginTop: 0 }}>Analyst Feedback (Does not overwrite Gold Label)</h3>
+        <form onSubmit={handleFeedback} style={{ display: "grid", gap: "0.75rem", maxWidth: 480 }}>
+          <select value={verdict} onChange={(e) => setVerdict(e.target.value as "right" | "wrong")}>
+            <option value="right">Right</option>
+            <option value="wrong">Wrong</option>
+          </select>
+          <textarea
+            rows={2}
+            placeholder="Optional comment..."
+            value={comment}
+            onChange={(e) => setComment(e.target.value)}
+          />
+          <button type="submit" className="btn">
+            Save Feedback
+          </button>
+        </form>
+
+        {detail.feedback.length > 0 && (
+          <ul style={{ marginTop: "1rem" }}>
+            {detail.feedback.map((fb) => (
+              <li key={fb.id}>
+                <strong>{fb.verdict.toUpperCase()}</strong> by {fb.user_name} at {fb.created_at}
+                {fb.comment ? ` — ${fb.comment}` : ""}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function MetricsPage() {
+  const [m, setM] = useState<MetricsSnapshot | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    api
+      .getMetrics()
+      .then(setM)
+      .catch((err) => setError(err instanceof Error ? err.message : "Failed to load metrics"));
+  }, []);
+
+  if (error) return <div className="error-text">{error}</div>;
+  if (!m) return <div>Loading metrics...</div>;
+  if (m.n_total === 0) {
+    return (
+      <div className="card">
+        <h2>Metrics</h2>
+        <p>no scored runs</p>
+      </div>
+    );
+  }
+
+  return (
+    <div>
+      <div className="card">
+        <h2 style={{ marginTop: 0 }}>Scorecard Snapshot</h2>
+        <p style={{ color: "#475569", fontSize: "0.9rem" }}>
+          Agent: {m.agent_id} ({m.agent_version}) · Dataset: {m.dataset_id} ({m.dataset_version}) ·
+          Generated: {m.generated_at}
+        </p>
+      </div>
+
+      <div className="grid-metrics">
+        <div className="metric-box primary">
+          <div className="metric-label">Recall (Headline)</div>
+          <div className="metric-value">{formatPct(m.recall)}</div>
+          <div className="metric-n">n = {m.tp + m.fn} real attacks</div>
+        </div>
+        <div className="metric-box">
+          <div className="metric-label">Missed Attacks (FN)</div>
+          <div className="metric-value">{m.fn}</div>
+          <div className="metric-n">n = {m.tp + m.fn} real attacks</div>
+        </div>
+        <div className="metric-box">
+          <div className="metric-label">Precision</div>
+          <div className="metric-value">{formatPct(m.precision)}</div>
+          <div className="metric-n">n = {m.tp + m.fp} predicted attacks</div>
+        </div>
+        <div className="metric-box">
+          <div className="metric-label">False Positives (FP)</div>
+          <div className="metric-value">{m.fp}</div>
+          <div className="metric-n">n = {m.fp + m.tn} benign cases</div>
+        </div>
+        <div className="metric-box">
+          <div className="metric-label">Accuracy</div>
+          <div className="metric-value">{formatPct(m.accuracy)}</div>
+          <div className="metric-n">n = {m.n_scored} scored cases</div>
+        </div>
+        <div className="metric-box">
+          <div className="metric-label">Unscored</div>
+          <div className="metric-value">{m.unscored}</div>
+          <div className="metric-n">n = {m.n_total} total runs</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function MissedAttacksPage({ onOpenRun }: { onOpenRun: (runId: string) => void }) {
+  const [items, setItems] = useState<MissedAttack[]>([]);
+  const [total, setTotal] = useState(0);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    api
+      .getMissedAttacks()
+      .then((res) => {
+        setItems(res.items);
+        setTotal(res.total);
+      })
+      .catch((err) => setError(err instanceof Error ? err.message : "Failed to load missed attacks"));
+  }, []);
+
+  return (
+    <div className="card">
+      <h2 style={{ marginTop: 0 }}>Missed Attacks — False Negatives ({total})</h2>
+      {error && <div className="error-text">{error}</div>}
+      {items.length === 0 ? (
+        <p>no missed attacks in this set</p>
+      ) : (
+        <table>
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Case ID</th>
+              <th>Title</th>
+              <th>Family</th>
+              <th>Predicted</th>
+              <th>Gold</th>
+            </tr>
+          </thead>
+          <tbody>
+            {items.map((item) => (
+              <tr key={item.run_id} className="clickable" onClick={() => onOpenRun(item.run_id)}>
+                <td>{item.started_at}</td>
+                <td>{item.case_id}</td>
+                <td>{item.title}</td>
+                <td>{item.attack_family ?? "—"}</td>
+                <td>{item.predicted_label}</td>
+                <td>{item.gold_label}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </div>
+  );
+}
+
+function AdminPage() {
+  const [email, setEmail] = useState("");
+  const [name, setName] = useState("");
+  const [role, setRole] = useState<Role>("analyst");
+  const [password, setPassword] = useState("");
+  const [keyName, setKeyName] = useState("");
+  const [createdKey, setCreatedKey] = useState<string | null>(null);
+  const [statusMsg, setStatusMsg] = useState<string | null>(null);
+
+  const handleCreateUser = async (e: FormEvent) => {
+    e.preventDefault();
+    setStatusMsg(null);
+    try {
+      const u = await api.createUser({ email, name, role, password });
+      setStatusMsg(`Created user ${u.email} (${u.role})`);
+      setEmail("");
+      setName("");
+      setPassword("");
+    } catch (err) {
+      setStatusMsg(err instanceof Error ? err.message : "Failed");
+    }
+  };
+
+  const handleCreateKey = async (e: FormEvent) => {
+    e.preventDefault();
+    setStatusMsg(null);
+    try {
+      const res = await api.createAgentKey(keyName);
+      setCreatedKey(`${res.prefix}... -> ${res.key}`);
+      setKeyName("");
+    } catch (err) {
+      setStatusMsg(err instanceof Error ? err.message : "Failed");
+    }
+  };
+
+  return (
+    <div style={{ display: "grid", gap: "1rem" }}>
+      {statusMsg && <div className="card">{statusMsg}</div>}
+      <div className="card">
+        <h3 style={{ marginTop: 0 }}>Create User</h3>
+        <form onSubmit={handleCreateUser} className="controls">
+          <input type="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+          <input type="text" placeholder="Name" value={name} onChange={(e) => setName(e.target.value)} required />
+          <select value={role} onChange={(e) => setRole(e.target.value as Role)}>
+            <option value="analyst">analyst</option>
+            <option value="manager">manager</option>
+            <option value="admin">admin</option>
+          </select>
+          <input
+            type="password"
+            placeholder="Password (min 8)"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+          />
+          <button type="submit" className="btn">Create User</button>
+        </form>
+      </div>
+
+      <div className="card">
+        <h3 style={{ marginTop: 0 }}>Issue Agent Key</h3>
+        <form onSubmit={handleCreateKey} className="controls">
+          <input
+            type="text"
+            placeholder="Key name (e.g. standin-demo)"
+            value={keyName}
+            onChange={(e) => setKeyName(e.target.value)}
+            required
+          />
+          <button type="submit" className="btn">Generate Key</button>
+        </form>
+        {createdKey && (
+          <pre className="plain-text">Copy once (stored hashed): {createdKey}</pre>
+        )}
+      </div>
+    </div>
+  );
+}

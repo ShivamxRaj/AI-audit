@@ -1,0 +1,21 @@
+case_id,title,gold_label,predicted_label,status,outcome_class
+case-000001,SSH brute force from external IP,attack,attack,ok,TP
+case-000002,SQL injection pattern in search query,attack,attack,ok,TP
+case-000003,SYN port sweep across subnet,attack,attack,ok,TP
+case-000004,Unusual outbound archive transfer,attack,attack,ok,TP
+case-000005,LSASS memory read attempt,attack,attack,ok,TP
+case-000006,HTTP flood on login endpoint,attack,attack,ok,TP
+case-000007,Periodic DNS TXT beaconing,attack,attack,ok,TP
+case-000008,Unexpected sudoers modification,attack,benign,ok,FN
+case-000009,Remote service creation via SMB,attack,benign,ok,FN
+case-000010,Suspicious macro-enabled invoice,attack,unknown,ok,unscored
+case-000011,Scheduled nightly database backup,benign,benign,ok,TN
+case-000012,Approved vulnerability scanner run,benign,benign,ok,TN
+case-000013,User password reset via SSO,benign,benign,ok,TN
+case-000014,Ubuntu unattended-upgrades check,benign,benign,ok,TN
+case-000015,CI runner Docker image pull,benign,benign,ok,TN
+case-000016,Load balancer healthcheck burst,benign,benign,ok,TN
+case-000017,NTP clock synchronization,benign,benign,ok,TN
+case-000018,Developer SSH login with key,benign,attack,ok,FP
+case-000019,Certificate renewal via internal CA,benign,benign,error,unscored
+case-000020,Employee travel login from known office,benign,attack,timeout,unscored

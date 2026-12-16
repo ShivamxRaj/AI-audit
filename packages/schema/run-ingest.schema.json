@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://grizon.local/schemas/run-ingest.schema.json",
+  "title": "RunIngest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "run_id",
+    "agent_id",
+    "agent_version",
+    "started_at",
+    "ended_at",
+    "status",
+    "predicted_label",
+    "steps",
+    "evidence"
+  ],
+  "properties": {
+    "schema_version": { "type": "integer", "const": 1 },
+    "run_id": { "type": "string", "minLength": 1 },
+    "agent_id": { "type": "string", "minLength": 1 },
+    "agent_version": { "type": "string", "minLength": 1 },
+    "case_id": { "type": ["string", "null"] },
+    "started_at": { "type": "string", "format": "date-time" },
+    "ended_at": { "type": "string", "format": "date-time" },
+    "status": { "type": "string", "enum": ["ok", "error", "timeout"] },
+    "predicted_label": { "type": "string", "enum": ["attack", "benign", "unknown"] },
+    "confidence": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+    "steps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["seq", "type", "name", "detail"],
+        "properties": {
+          "seq": { "type": "integer", "minimum": 1 },
+          "type": { "type": "string", "minLength": 1 },
+          "name": { "type": "string", "minLength": 1 },
+          "detail": { "type": "string" }
+        }
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["claim", "source_ref"],
+        "properties": {
+          "claim": { "type": "string", "minLength": 1 },
+          "source_ref": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,322 @@
+[
+  {
+    "schema_version": 1,
+    "case_id": "case-000001",
+    "dataset_id": "fixture-20",
+    "dataset_version": "2026-12-15.1",
+    "gold_label": "attack",
+    "attack_family": "brute_force",
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "SSH brute force from external IP",
+      "body": "42 failed SSH password attempts for root from 198.51.100.24 within 60 seconds.",
+      "occurred_at": "2026-12-15T08:00:00Z"
+    },
+    "license": "internal-synthetic-fixture"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "case-000002",
+    "dataset_id": "fixture-20",
+    "dataset_version": "2026-12-15.1",
+    "gold_label": "attack",
+    "attack_family": "sqli",
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "SQL injection pattern in search query",
+      "body": "GET /search?q=' OR 1=1-- <script>alert('xss')</script> returned 500 from 203.0.113.10.",
+      "occurred_at": "2026-12-15T08:05:00Z"
+    },
+    "license": "internal-synthetic-fixture"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "case-000003",
+    "dataset_id": "fixture-20",
+    "dataset_version": "2026-12-15.1",
+    "gold_label": "attack",
+    "attack_family": "port_scan",
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "SYN port sweep across subnet",
+      "body": "Host 198.51.100.77 probed 1,024 TCP ports on 10.0.2.0/24 in 12 seconds.",
+      "occurred_at": "2026-12-15T08:10:00Z"
+    },
+    "license": "internal-synthetic-fixture"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "case-000004",
+    "dataset_id": "fixture-20",
+    "dataset_version": "2026-12-15.1",
+    "gold_label": "attack",
+    "attack_family": "exfiltration",
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Unusual outbound archive transfer",
+      "body": "4.2 GiB uploaded over HTTPS to uncategorized IP 203.0.113.99 at 03:14 UTC.",
+      "occurred_at": "2026-12-15T08:15:00Z"
+    },
+    "license": "internal-synthetic-fixture"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "case-000005",
+    "dataset_id": "fixture-20",
+    "dataset_version": "2026-12-15.1",
+    "gold_label": "attack",
+    "attack_family": "credential_dump",
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "LSASS memory read attempt",
+      "body": "Unsigned binary proc_helper.exe requested PROCESS_VM_READ on lsass.exe.",
+      "occurred_at": "2026-12-15T08:20:00Z"
+    },
+    "license": "internal-synthetic-fixture"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "case-000006",
+    "dataset_id": "fixture-20",
+    "dataset_version": "2026-12-15.1",
+    "gold_label": "attack",
+    "attack_family": "dos",
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "HTTP flood on login endpoint",
+      "body": "18,500 POST /login requests/min from 140 distinct external IPs.",
+      "occurred_at": "2026-12-15T08:25:00Z"
+    },
+    "license": "internal-synthetic-fixture"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "case-000007",
+    "dataset_id": "fixture-20",
+    "dataset_version": "2026-12-15.1",
+    "gold_label": "attack",
+    "attack_family": "c2_beacon",
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Periodic DNS TXT beaconing",
+      "body": "Workstation WS-104 queried *.c2.example.invalid every 60s with base64 subdomains.",
+      "occurred_at": "2026-12-15T08:30:00Z"
+    },
+    "license": "internal-synthetic-fixture"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "case-000008",
+    "dataset_id": "fixture-20",
+    "dataset_version": "2026-12-15.1",
+    "gold_label": "attack",
+    "attack_family": "privilege_escalation",
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Unexpected sudoers modification",
+      "body": "User svc_web appended NOPASSWD: ALL to /etc/sudoers.d/99-override.",
+      "occurred_at": "2026-12-15T08:35:00Z"
+    },
+    "license": "internal-synthetic-fixture"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "case-000009",
+    "dataset_id": "fixture-20",
+    "dataset_version": "2026-12-15.1",
+    "gold_label": "attack",
+    "attack_family": "lateral_movement",
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Remote service creation via SMB",
+      "body": "ADMIN$ share accessed from WS-211 followed by sc.exe create on DC-02.",
+      "occurred_at": "2026-12-15T08:40:00Z"
+    },
+    "license": "internal-synthetic-fixture"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "case-000010",
+    "dataset_id": "fixture-20",
+    "dataset_version": "2026-12-15.1",
+    "gold_label": "attack",
+    "attack_family": "phishing",
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Suspicious macro-enabled invoice",
+      "body": "WINWORD.EXE spawned powershell.exe -EncodedCommand from user Downloads folder.",
+      "occurred_at": "2026-12-15T08:45:00Z"
+    },
+    "license": "internal-synthetic-fixture"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "case-000011",
+    "dataset_id": "fixture-20",
+    "dataset_version": "2026-12-15.1",
+    "gold_label": "benign",
+    "attack_family": null,
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Scheduled nightly database backup",
+      "body": "pg_dumpall streamed 1.1 GiB to internal backup-01.corp.local over TLS.",
+      "occurred_at": "2026-12-15T08:50:00Z"
+    },
+    "license": "internal-synthetic-fixture"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "case-000012",
+    "dataset_id": "fixture-20",
+    "dataset_version": "2026-12-15.1",
+    "gold_label": "benign",
+    "attack_family": null,
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Approved vulnerability scanner run",
+      "body": "Internal Nessus host 10.0.1.50 scanned subnet 10.0.2.0/24 during change window.",
+      "occurred_at": "2026-12-15T08:55:00Z"
+    },
+    "license": "internal-synthetic-fixture"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "case-000013",
+    "dataset_id": "fixture-20",
+    "dataset_version": "2026-12-15.1",
+    "gold_label": "benign",
+    "attack_family": null,
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "User password reset via SSO",
+      "body": "Employee j.doe completed MFA password reset from corporate VPN IP 10.8.0.14.",
+      "occurred_at": "2026-12-15T09:00:00Z"
+    },
+    "license": "internal-synthetic-fixture"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "case-000014",
+    "dataset_id": "fixture-20",
+    "dataset_version": "2026-12-15.1",
+    "gold_label": "benign",
+    "attack_family": null,
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Ubuntu unattended-upgrades check",
+      "body": "apt-get update fetched package index from security.ubuntu.com on app-vm-01.",
+      "occurred_at": "2026-12-15T09:05:00Z"
+    },
+    "license": "internal-synthetic-fixture"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "case-000015",
+    "dataset_id": "fixture-20",
+    "dataset_version": "2026-12-15.1",
+    "gold_label": "benign",
+    "attack_family": null,
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "CI runner Docker image pull",
+      "body": "GitHub Actions runner pulled python:3.12-slim by digest from ghcr.io.",
+      "occurred_at": "2026-12-15T09:10:00Z"
+    },
+    "license": "internal-synthetic-fixture"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "case-000016",
+    "dataset_id": "fixture-20",
+    "dataset_version": "2026-12-15.1",
+    "gold_label": "benign",
+    "attack_family": null,
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Load balancer healthcheck burst",
+      "body": "Internal probe 10.0.0.2 hit GET /api/health every 5s with HTTP 200.",
+      "occurred_at": "2026-12-15T09:15:00Z"
+    },
+    "license": "internal-synthetic-fixture"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "case-000017",
+    "dataset_id": "fixture-20",
+    "dataset_version": "2026-12-15.1",
+    "gold_label": "benign",
+    "attack_family": null,
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "NTP clock synchronization",
+      "body": "chronyd adjusted system clock by +2ms against time.corp.local.",
+      "occurred_at": "2026-12-15T09:20:00Z"
+    },
+    "license": "internal-synthetic-fixture"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "case-000018",
+    "dataset_id": "fixture-20",
+    "dataset_version": "2026-12-15.1",
+    "gold_label": "benign",
+    "attack_family": null,
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Developer SSH login with key",
+      "body": "Accepted publickey for deploy from 10.8.0.5 port 54120 ssh2.",
+      "occurred_at": "2026-12-15T09:25:00Z"
+    },
+    "license": "internal-synthetic-fixture"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "case-000019",
+    "dataset_id": "fixture-20",
+    "dataset_version": "2026-12-15.1",
+    "gold_label": "benign",
+    "attack_family": null,
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Certificate renewal via internal CA",
+      "body": "Caddy renewed TLS certificate for audit-demo.company.local.",
+      "occurred_at": "2026-12-15T09:30:00Z"
+    },
+    "license": "internal-synthetic-fixture"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "case-000020",
+    "dataset_id": "fixture-20",
+    "dataset_version": "2026-12-15.1",
+    "gold_label": "benign",
+    "attack_family": null,
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Employee travel login from known office",
+      "body": "User a.sharma authenticated from Bangalore office IP 192.0.2.50.",
+      "occurred_at": "2026-12-15T09:35:00Z"
+    },
+    "license": "internal-synthetic-fixture"
+  }
+]

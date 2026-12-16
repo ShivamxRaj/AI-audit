@@ -1,0 +1,558 @@
+"""FastAPI application for AI Agent Audit & Accuracy Dashboard (v1)."""
+from __future__ import annotations
+
+import json
+import sys
+from contextlib import asynccontextmanager
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request, Response, status
+from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
+from sqlalchemy import text
+from sqlalchemy.orm import Session
+
+REPO_ROOT = Path(__file__).resolve().parents[3]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+from packages.scorer import classify_run, compute_metrics  # noqa: E402
+
+from .config import settings
+from .db import Base, engine, get_db
+from .models import (
+    AdminAuditLog,
+    AgentKey,
+    AgentRun,
+    AuditCase,
+    RunFeedback,
+    ScoreSnapshot,
+    User,
+)
+from .schemas import (
+    CreateAgentKeyRequest,
+    CreateUserRequest,
+    FeedbackRequest,
+    LoginRequest,
+    RunIngestRequest,
+    UserOut,
+)
+from .security import (
+    SESSION_COOKIE_NAME,
+    create_session_token,
+    generate_agent_key,
+    get_current_user,
+    hash_password,
+    require_agent_key,
+    require_role,
+    strip_html,
+    verify_password,
+)
+
+
+def _utcnow() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+def _recompute_snapshot(
+    db: Session,
+    agent_id: str,
+    agent_version: str,
+    dataset_id: str,
+    dataset_version: str,
+) -> ScoreSnapshot:
+    rows = (
+        db.query(AgentRun.outcome_class)
+        .join(AuditCase, AgentRun.case_id == AuditCase.case_id)
+        .filter(
+            AgentRun.agent_id == agent_id,
+            AgentRun.agent_version == agent_version,
+            AuditCase.dataset_id == dataset_id,
+            AuditCase.dataset_version == dataset_version,
+        )
+        .all()
+    )
+    summary = compute_metrics([r[0] for r in rows])
+
+    snap = (
+        db.query(ScoreSnapshot)
+        .filter(
+            ScoreSnapshot.agent_id == agent_id,
+            ScoreSnapshot.agent_version == agent_version,
+            ScoreSnapshot.dataset_id == dataset_id,
+            ScoreSnapshot.dataset_version == dataset_version,
+        )
+        .first()
+    )
+    if snap is None:
+        snap = ScoreSnapshot(
+            agent_id=agent_id,
+            agent_version=agent_version,
+            dataset_id=dataset_id,
+            dataset_version=dataset_version,
+            tp=summary.tp,
+            fp=summary.fp,
+            tn=summary.tn,
+            fn=summary.fn,
+            unscored=summary.unscored,
+            n_scored=summary.n_scored,
+            n_total=summary.n_total,
+            precision=summary.precision,
+            recall=summary.recall,
+            fnr=summary.fnr,
+            accuracy=summary.accuracy,
+            unscored_rate=summary.unscored_rate,
+            generated_at=_utcnow(),
+        )
+        db.add(snap)
+    else:
+        snap.tp = summary.tp
+        snap.fp = summary.fp
+        snap.tn = summary.tn
+        snap.fn = summary.fn
+        snap.unscored = summary.unscored
+        snap.n_scored = summary.n_scored
+        snap.n_total = summary.n_total
+        snap.precision = summary.precision
+        snap.recall = summary.recall
+        snap.fnr = summary.fnr
+        snap.accuracy = summary.accuracy
+        snap.unscored_rate = summary.unscored_rate
+        snap.generated_at = _utcnow()
+    return snap
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    Base.metadata.create_all(bind=engine)
+    yield
+
+
+app = FastAPI(title="AI Agent Audit & Accuracy Dashboard API", version="1.0.0", lifespan=lifespan)
+
+
+@app.middleware("http")
+async def security_headers_and_size_limit(request: Request, call_next):
+    if request.method == "POST" and request.url.path == "/api/v1/runs":
+        body = await request.body()
+        if len(body) > settings.max_ingest_bytes:
+            return JSONResponse(
+                status_code=status.HTTP_413_CONTENT_TOO_LARGE,
+                content={"detail": f"Payload exceeds {settings.max_ingest_bytes} bytes"},
+            )
+    response = await call_next(request)
+    response.headers["Content-Security-Policy"] = "default-src 'self'; frame-ancestors 'none'"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    return response
+
+
+@app.get("/api/health")
+def health():
+    return {"status": "ok"}
+
+
+@app.get("/api/ready")
+def ready(db: Session = Depends(get_db)):
+    db.execute(text("SELECT 1"))
+    return {"status": "ready"}
+
+
+@app.post("/api/v1/auth/login", response_model=UserOut)
+def login(payload: LoginRequest, response: Response, db: Session = Depends(get_db)):
+    user = db.query(User).filter(User.email == payload.email).first()
+    if not user:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid credentials")
+
+    now = _utcnow()
+    if user.locked_until is not None:
+        locked_until = (
+            user.locked_until.replace(tzinfo=timezone.utc)
+            if user.locked_until.tzinfo is None
+            else user.locked_until
+        )
+        if locked_until > now:
+            raise HTTPException(status_code=status.HTTP_423_LOCKED, detail="Account temporarily locked")
+
+    if not verify_password(payload.password, user.password_hash):
+        user.failed_attempts += 1
+        if user.failed_attempts >= settings.max_failed_logins:
+            user.locked_until = now + timedelta(seconds=settings.lockout_seconds)
+        db.commit()
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid credentials")
+
+    user.failed_attempts = 0
+    user.locked_until = None
+    db.commit()
+
+    token = create_session_token(user.id)
+    response.set_cookie(
+        key=SESSION_COOKIE_NAME,
+        value=token,
+        httponly=True,
+        secure=settings.cookie_secure,
+        samesite="lax",
+        max_age=settings.session_ttl_seconds,
+    )
+    return UserOut(id=user.id, email=user.email, name=user.name, role=user.role)  # type: ignore[arg-type]
+
+
+@app.post("/api/v1/auth/logout")
+def logout(response: Response):
+    response.delete_cookie(key=SESSION_COOKIE_NAME)
+    return {"status": "logged_out"}
+
+
+@app.get("/api/v1/me", response_model=UserOut)
+def me(user: User = Depends(get_current_user)):
+    return UserOut(id=user.id, email=user.email, name=user.name, role=user.role)  # type: ignore[arg-type]
+
+
+@app.post("/api/v1/runs", status_code=status.HTTP_201_CREATED)
+def ingest_run(
+    payload: RunIngestRequest,
+    response: Response,
+    idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
+    _agent_key: AgentKey = Depends(require_agent_key),
+    db: Session = Depends(get_db),
+):
+    effective_run_id = idempotency_key or payload.run_id
+    existing = db.get(AgentRun, effective_run_id)
+    if existing is not None:
+        response.status_code = status.HTTP_200_OK
+        return {"run_id": existing.run_id, "outcome_class": existing.outcome_class, "idempotent": True}
+
+    case = db.get(AuditCase, payload.case_id) if payload.case_id else None
+    gold_label = case.gold_label if case else None
+    outcome_class = classify_run(gold_label, payload.predicted_label, payload.status)
+
+    sanitized_steps = [
+        {
+            "seq": s.seq,
+            "type": strip_html(s.type),
+            "name": strip_html(s.name),
+            "detail": strip_html(s.detail),
+        }
+        for s in payload.steps
+    ]
+    sanitized_evidence = [
+        {"claim": strip_html(e.claim), "source_ref": strip_html(e.source_ref)}
+        for e in payload.evidence
+    ]
+
+    run = AgentRun(
+        run_id=effective_run_id,
+        agent_id=payload.agent_id,
+        agent_version=payload.agent_version,
+        case_id=case.case_id if case else None,
+        started_at=payload.started_at,
+        ended_at=payload.ended_at,
+        status=payload.status,
+        predicted_label=payload.predicted_label,
+        confidence=payload.confidence,
+        outcome_class=outcome_class,
+        steps_json=json.dumps(sanitized_steps),
+        evidence_json=json.dumps(sanitized_evidence),
+    )
+    db.add(run)
+    db.flush()
+
+    if case is not None:
+        _recompute_snapshot(
+            db,
+            agent_id=payload.agent_id,
+            agent_version=payload.agent_version,
+            dataset_id=case.dataset_id,
+            dataset_version=case.dataset_version,
+        )
+
+    db.commit()
+    return {"run_id": run.run_id, "outcome_class": run.outcome_class, "idempotent": False}
+
+
+@app.get("/api/v1/runs")
+def list_runs(
+    outcome_class: str | None = Query(default=None),
+    case_id: str | None = Query(default=None),
+    limit: int = Query(default=50, ge=1, le=200),
+    offset: int = Query(default=0, ge=0),
+    _user: User = Depends(require_role("analyst", "manager", "admin")),
+    db: Session = Depends(get_db),
+):
+    q = db.query(AgentRun, AuditCase.gold_label).outerjoin(
+        AuditCase, AgentRun.case_id == AuditCase.case_id
+    )
+    if outcome_class:
+        q = q.filter(AgentRun.outcome_class == outcome_class)
+    if case_id:
+        q = q.filter(AgentRun.case_id.contains(case_id))
+
+    total = q.count()
+    rows = q.order_by(AgentRun.started_at.desc()).offset(offset).limit(limit).all()
+
+    items = [
+        {
+            "run_id": r.run_id,
+            "agent_id": r.agent_id,
+            "agent_version": r.agent_version,
+            "case_id": r.case_id,
+            "started_at": r.started_at,
+            "status": r.status,
+            "predicted_label": r.predicted_label,
+            "gold_label": gold,
+            "outcome_class": r.outcome_class,
+        }
+        for r, gold in rows
+    ]
+    return {"items": items, "total": total, "limit": limit, "offset": offset}
+
+
+@app.get("/api/v1/runs/{run_id}")
+def get_run_detail(
+    run_id: str,
+    _user: User = Depends(require_role("analyst", "manager", "admin")),
+    db: Session = Depends(get_db),
+):
+    run = db.get(AgentRun, run_id)
+    if not run:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Run not found")
+
+    case = db.get(AuditCase, run.case_id) if run.case_id else None
+    feedback = (
+        db.query(RunFeedback)
+        .filter(RunFeedback.run_id == run_id)
+        .order_by(RunFeedback.created_at.desc())
+        .all()
+    )
+
+    return {
+        "run_id": run.run_id,
+        "agent_id": run.agent_id,
+        "agent_version": run.agent_version,
+        "case_id": run.case_id,
+        "started_at": run.started_at,
+        "ended_at": run.ended_at,
+        "status": run.status,
+        "predicted_label": run.predicted_label,
+        "gold_label": case.gold_label if case else None,
+        "outcome_class": run.outcome_class,
+        "input": (
+            {
+                "channel": case.channel,
+                "title": case.title,
+                "body": case.body,
+                "occurred_at": case.occurred_at,
+            }
+            if case
+            else None
+        ),
+        "steps": json.loads(run.steps_json),
+        "evidence": json.loads(run.evidence_json),
+        "feedback": [
+            {
+                "id": fb.id,
+                "user_name": fb.user_name,
+                "verdict": fb.verdict,
+                "comment": fb.comment,
+                "created_at": fb.created_at.isoformat(),
+            }
+            for fb in feedback
+        ],
+    }
+
+
+@app.post("/api/v1/runs/{run_id}/feedback", status_code=status.HTTP_201_CREATED)
+def submit_feedback(
+    run_id: str,
+    payload: FeedbackRequest,
+    user: User = Depends(require_role("analyst", "manager", "admin")),
+    db: Session = Depends(get_db),
+):
+    run = db.get(AgentRun, run_id)
+    if not run:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Run not found")
+
+    fb = RunFeedback(
+        run_id=run_id,
+        user_id=user.id,
+        user_name=user.name,
+        verdict=payload.verdict,
+        comment=strip_html(payload.comment) if payload.comment else None,
+    )
+    db.add(fb)
+    db.commit()
+    db.refresh(fb)
+    return {
+        "id": fb.id,
+        "run_id": fb.run_id,
+        "user_name": fb.user_name,
+        "verdict": fb.verdict,
+        "comment": fb.comment,
+        "created_at": fb.created_at.isoformat(),
+    }
+
+
+@app.get("/api/v1/metrics")
+def get_metrics(
+    _user: User = Depends(require_role("analyst", "manager", "admin")),
+    db: Session = Depends(get_db),
+):
+    snap = db.query(ScoreSnapshot).order_by(ScoreSnapshot.generated_at.desc()).first()
+    if not snap:
+        return {
+            "agent_id": None,
+            "agent_version": None,
+            "dataset_id": None,
+            "dataset_version": None,
+            "tp": 0,
+            "fp": 0,
+            "tn": 0,
+            "fn": 0,
+            "unscored": 0,
+            "n_scored": 0,
+            "n_total": 0,
+            "precision": None,
+            "recall": None,
+            "fnr": None,
+            "accuracy": None,
+            "unscored_rate": None,
+            "generated_at": None,
+        }
+    return {
+        "agent_id": snap.agent_id,
+        "agent_version": snap.agent_version,
+        "dataset_id": snap.dataset_id,
+        "dataset_version": snap.dataset_version,
+        "tp": snap.tp,
+        "fp": snap.fp,
+        "tn": snap.tn,
+        "fn": snap.fn,
+        "unscored": snap.unscored,
+        "n_scored": snap.n_scored,
+        "n_total": snap.n_total,
+        "precision": snap.precision,
+        "recall": snap.recall,
+        "fnr": snap.fnr,
+        "accuracy": snap.accuracy,
+        "unscored_rate": snap.unscored_rate,
+        "generated_at": snap.generated_at.isoformat(),
+    }
+
+
+@app.get("/api/v1/missed-attacks")
+def get_missed_attacks(
+    limit: int = Query(default=50, ge=1, le=200),
+    offset: int = Query(default=0, ge=0),
+    _user: User = Depends(require_role("analyst", "manager", "admin")),
+    db: Session = Depends(get_db),
+):
+    q = (
+        db.query(AgentRun, AuditCase)
+        .join(AuditCase, AgentRun.case_id == AuditCase.case_id)
+        .filter(AgentRun.outcome_class == "FN")
+    )
+    total = q.count()
+    rows = q.order_by(AgentRun.started_at.desc()).offset(offset).limit(limit).all()
+    return {
+        "items": [
+            {
+                "run_id": r.run_id,
+                "case_id": r.case_id,
+                "title": c.title,
+                "attack_family": c.attack_family,
+                "agent_id": r.agent_id,
+                "agent_version": r.agent_version,
+                "started_at": r.started_at,
+                "predicted_label": r.predicted_label,
+                "gold_label": c.gold_label,
+                "outcome_class": r.outcome_class,
+            }
+            for r, c in rows
+        ],
+        "total": total,
+        "limit": limit,
+        "offset": offset,
+    }
+
+
+@app.post("/api/v1/admin/users", status_code=status.HTTP_201_CREATED, response_model=UserOut)
+def admin_create_user(
+    payload: CreateUserRequest,
+    admin: User = Depends(require_role("admin")),
+    db: Session = Depends(get_db),
+):
+    if db.query(User).filter(User.email == payload.email).first():
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Email already exists")
+    user = User(
+        email=payload.email,
+        name=payload.name,
+        role=payload.role,
+        password_hash=hash_password(payload.password),
+    )
+    db.add(user)
+    db.flush()
+    db.add(
+        AdminAuditLog(
+            actor_user_id=admin.id,
+            action="create_user",
+            target_id=user.id,
+            detail=f"created {user.email} with role {user.role}",
+        )
+    )
+    db.commit()
+    return UserOut(id=user.id, email=user.email, name=user.name, role=user.role)  # type: ignore[arg-type]
+
+
+@app.post("/api/v1/admin/agent-keys", status_code=status.HTTP_201_CREATED)
+def admin_create_agent_key(
+    payload: CreateAgentKeyRequest,
+    admin: User = Depends(require_role("admin")),
+    db: Session = Depends(get_db),
+):
+    raw_key, prefix, key_hash = generate_agent_key()
+    key = AgentKey(
+        name=payload.name,
+        prefix=prefix,
+        key_hash=key_hash,
+        created_by=admin.id,
+    )
+    db.add(key)
+    db.flush()
+    db.add(
+        AdminAuditLog(
+            actor_user_id=admin.id,
+            action="create_agent_key",
+            target_id=key.id,
+            detail=f"created key {key.name} ({prefix})",
+        )
+    )
+    db.commit()
+    return {"id": key.id, "name": key.name, "prefix": key.prefix, "key": raw_key}
+
+
+@app.post("/api/v1/admin/agent-keys/{key_id}/revoke")
+def admin_revoke_agent_key(
+    key_id: str,
+    admin: User = Depends(require_role("admin")),
+    db: Session = Depends(get_db),
+):
+    key = db.get(AgentKey, key_id)
+    if not key:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Key not found")
+    key.revoked_at = _utcnow()
+    db.add(
+        AdminAuditLog(
+            actor_user_id=admin.id,
+            action="revoke_agent_key",
+            target_id=key.id,
+            detail=f"revoked key {key.name} ({key.prefix})",
+        )
+    )
+    db.commit()
+    return {"id": key.id, "revoked": True}
+
+
+_WEB_DIST_DIR = REPO_ROOT / "apps" / "web" / "dist"
+if settings.serve_web_dist and _WEB_DIST_DIR.is_dir():
+    app.mount("/", StaticFiles(directory=str(_WEB_DIST_DIR), html=True), name="web")
