@@ -159,6 +159,25 @@ function RunListPage({ onOpenRun }: { onOpenRun: (runId: string) => void }) {
   return (
     <div className="card">
       <h2 className="mt-0">Agent Runs ({total})</h2>
+      <div className="filter-pills">
+        {[
+          { label: "All", value: "" },
+          { label: "TP (Caught)", value: "TP" },
+          { label: "FN (Missed Attack)", value: "FN" },
+          { label: "FP (False Alarm)", value: "FP" },
+          { label: "TN (Benign)", value: "TN" },
+          { label: "Unscored", value: "unscored" },
+        ].map((pill) => (
+          <button
+            key={pill.label}
+            type="button"
+            className={`pill ${outcomeClass === pill.value ? "active" : ""}`}
+            onClick={() => setOutcomeClass(pill.value)}
+          >
+            {pill.label}
+          </button>
+        ))}
+      </div>
       <div className="controls">
         <input
           type="text"
@@ -254,7 +273,11 @@ function RunDetailPage({ runId, onBack }: { runId: string; onBack: () => void })
         </h2>
         <p>
           <strong>Predicted:</strong> {detail.predicted_label} | <strong>Gold Label:</strong>{" "}
-          {detail.gold_label ?? "missing"} | <strong>Status:</strong> {detail.status}
+          {detail.gold_label ?? "missing"} | <strong>Status:</strong> {detail.status} |{" "}
+          <strong>Confidence:</strong>{" "}
+          {detail.confidence !== null && detail.confidence !== undefined
+            ? `${(detail.confidence * 100).toFixed(0)}%`
+            : "n/a"}
         </p>
 
         {detail.input && (

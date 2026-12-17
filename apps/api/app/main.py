@@ -420,6 +420,7 @@ def get_run_detail(
         "ended_at": run.ended_at,
         "status": run.status,
         "predicted_label": run.predicted_label,
+        "confidence": run.confidence,
         "gold_label": case.gold_label if case else None,
         "outcome_class": run.outcome_class,
         "input": (

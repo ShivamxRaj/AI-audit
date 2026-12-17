@@ -62,6 +62,10 @@ def build_run_payload(
     ended = started + timedelta(seconds=rng.randint(2, 6))
     run_id = str(uuid.uuid5(uuid.NAMESPACE_URL, f"{agent_id}:{agent_version}:{case['case_id']}"))
 
+    body_lines = [line.strip() for line in case["input"]["body"].splitlines() if line.strip()]
+    flags_line = next((l for l in body_lines if "TCP Flags:" in l), "TCP Flags: N/A")
+    stats_line = next((l for l in body_lines if "Flow Stats:" in l), body_lines[-1] if body_lines else "N/A")
+
     return {
         "schema_version": 1,
         "run_id": run_id,
@@ -77,21 +81,37 @@ def build_run_payload(
             {
                 "seq": 1,
                 "type": "retrieve",
-                "name": "lookup_case",
-                "detail": f"fetched {case['case_id']} ({case['input']['channel']})",
+                "name": "parse_alert_envelope",
+                "detail": f"fetched {case['case_id']} ({case['input']['channel']}): {case['input']['title']}",
             },
             {
                 "seq": 2,
+                "type": "inspect",
+                "name": "inspect_tcp_flags",
+                "detail": f"evaluated {flags_line}",
+            },
+            {
+                "seq": 3,
+                "type": "enrich",
+                "name": "check_flow_anomaly",
+                "detail": f"checked {stats_line}",
+            },
+            {
+                "seq": 4,
                 "type": "classify",
-                "name": "heuristic_triage",
-                "detail": f"scored title '{case['input']['title']}' -> {predicted_label} ({status})",
+                "name": "verdict_synthesis",
+                "detail": f"predicted={predicted_label} (confidence={confidence:.2f}, status={status})",
             },
         ],
         "evidence": [
             {
-                "claim": f"stand-in heuristic evaluated {case['case_id']}",
-                "source_ref": "input.body",
-            }
+                "claim": f"Flag inspection: {flags_line}",
+                "source_ref": "input.body[TCP Flags]",
+            },
+            {
+                "claim": f"Flow telemetry: {stats_line}",
+                "source_ref": "input.body[Flow Stats]",
+            },
         ],
     }
 

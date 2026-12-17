@@ -22,6 +22,7 @@ export interface RunSummary {
 
 export interface RunDetail extends RunSummary {
   ended_at: string;
+  confidence: number | null;
   input: {
     channel: string;
     title: string;
