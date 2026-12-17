@@ -1,7 +1,7 @@
 """Offline converter from labelled IDS CSV (e.g. CIC-IDS2017) to v1 AuditCase JSON.
 
-Converts raw network flow rows into alert-shaped plain-text cases with a
-stratified sample (>=50 attack, >=50 benign by default).
+Converts raw network flow rows into alert-shaped plain-text cases with TCP flags,
+packet/byte rates, and a stratified sample (>=50 attack, >=50 benign by default).
 """
 from __future__ import annotations
 
@@ -40,18 +40,33 @@ def row_to_case(
         raise ValueError(f"Row {index} missing Label column")
 
     gold_label, attack_family = _classify_csv_label(raw_label)
+    src_ip = norm.get("Source IP") or norm.get("src_ip") or "198.51.100.10"
+    dst_ip = norm.get("Destination IP") or norm.get("dst_ip") or "10.0.2.15"
+    src_port = norm.get("Source Port") or norm.get("src_port") or "ephemeral"
     dst_port = norm.get("Destination Port") or norm.get("dst_port") or "unknown"
     proto = norm.get("Protocol") or norm.get("proto") or "TCP"
     flow_dur = norm.get("Flow Duration") or norm.get("dur") or "0"
     fwd_pkts = norm.get("Total Fwd Packets") or norm.get("spkts") or "0"
     bwd_pkts = norm.get("Total Backward Packets") or norm.get("dpkts") or "0"
     flow_bytes_s = norm.get("Flow Bytes/s") or "0"
+    flow_pkts_s = norm.get("Flow Packets/s") or "0"
+    avg_pkt = norm.get("Average Packet Size") or "0"
+    init_win = norm.get("Init_Win_bytes_forward") or "0"
 
-    title = f"Network flow on port {dst_port} ({proto})"
+    syn = norm.get("SYN Flag Count") or "0"
+    fin = norm.get("FIN Flag Count") or "0"
+    rst = norm.get("RST Flag Count") or "0"
+    psh = norm.get("PSH Flag Count") or "0"
+    ack = norm.get("ACK Flag Count") or "0"
+    urg = norm.get("URG Flag Count") or "0"
+
+    title = f"Network flow {src_ip}:{src_port} -> {dst_ip}:{dst_port} ({proto})"
     body = (
-        f"Source dataset: {dataset_id} | Destination Port: {dst_port} | Protocol: {proto} | "
-        f"Flow Duration(us): {flow_dur} | Fwd Packets: {fwd_pkts} | Bwd Packets: {bwd_pkts} | "
-        f"Flow Bytes/s: {flow_bytes_s}"
+        f"Source dataset: {dataset_id}\n"
+        f"Endpoint: {src_ip}:{src_port} -> {dst_ip}:{dst_port} | Protocol: {proto}\n"
+        f"TCP Flags: SYN={syn} ACK={ack} FIN={fin} RST={rst} PSH={psh} URG={urg}\n"
+        f"Flow Stats: Duration(us)={flow_dur} | FwdPkts={fwd_pkts} | BwdPkts={bwd_pkts} | "
+        f"FlowBytes/s={flow_bytes_s} | FlowPkts/s={flow_pkts_s} | AvgPktSize={avg_pkt} | InitWin={init_win}"
     )
 
     return {

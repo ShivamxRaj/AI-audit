@@ -1,0 +1,1602 @@
+[
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000001",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "benign",
+    "attack_family": null,
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 10.8.0.160:39683 -> 10.0.4.21:80 (TCP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 10.8.0.160:39683 -> 10.0.4.21:80 | Protocol: TCP\nTCP Flags: SYN=1 ACK=9 FIN=1 RST=0 PSH=2 URG=0\nFlow Stats: Duration(us)=388276 | FwdPkts=14 | BwdPkts=9 | FlowBytes/s=8536.1 | FlowPkts/s=59.2 | AvgPktSize=317.0 | InitWin=64240",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000002",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "attack",
+    "attack_family": "portscan",
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 198.51.100.65:45321 -> 10.0.4.64:22 (TCP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 198.51.100.65:45321 -> 10.0.4.64:22 | Protocol: TCP\nTCP Flags: SYN=1 ACK=0 FIN=0 RST=1 PSH=0 URG=0\nFlow Stats: Duration(us)=126742 | FwdPkts=95 | BwdPkts=23 | FlowBytes/s=2222.6 | FlowPkts/s=931.0 | AvgPktSize=56.4 | InitWin=1024",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000003",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "attack",
+    "attack_family": "ftp_patator",
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 198.51.100.74:36947 -> 10.0.4.49:21 (TCP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 198.51.100.74:36947 -> 10.0.4.49:21 | Protocol: TCP\nTCP Flags: SYN=2 ACK=14 FIN=1 RST=1 PSH=5 URG=0\nFlow Stats: Duration(us)=840153 | FwdPkts=90 | BwdPkts=32 | FlowBytes/s=5780.4 | FlowPkts/s=145.2 | AvgPktSize=109.9 | InitWin=8192",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000004",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "benign",
+    "attack_family": null,
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 10.8.0.139:39691 -> 10.0.2.75:443 (TCP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 10.8.0.139:39691 -> 10.0.2.75:443 | Protocol: TCP\nTCP Flags: SYN=1 ACK=14 FIN=1 RST=0 PSH=4 URG=0\nFlow Stats: Duration(us)=415869 | FwdPkts=19 | BwdPkts=33 | FlowBytes/s=3755.7 | FlowPkts/s=125.0 | AvgPktSize=682.1 | InitWin=29200",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000005",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "attack",
+    "attack_family": "ssh_patator",
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 198.51.100.158:53044 -> 10.0.1.88:22 (TCP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 198.51.100.158:53044 -> 10.0.1.88:22 | Protocol: TCP\nTCP Flags: SYN=2 ACK=18 FIN=1 RST=0 PSH=6 URG=0\nFlow Stats: Duration(us)=209948 | FwdPkts=39 | BwdPkts=7 | FlowBytes/s=6537.0 | FlowPkts/s=219.1 | AvgPktSize=126.1 | InitWin=1024",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000006",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "benign",
+    "attack_family": null,
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 10.8.0.103:48018 -> 10.0.1.77:443 (TCP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 10.8.0.103:48018 -> 10.0.1.77:443 | Protocol: TCP\nTCP Flags: SYN=1 ACK=14 FIN=1 RST=0 PSH=4 URG=0\nFlow Stats: Duration(us)=412157 | FwdPkts=10 | BwdPkts=20 | FlowBytes/s=5477.1 | FlowPkts/s=72.8 | AvgPktSize=565.8 | InitWin=29200",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000007",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "attack",
+    "attack_family": "bot",
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 198.51.100.215:61416 -> 10.0.4.56:8080 (TCP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 198.51.100.215:61416 -> 10.0.4.56:8080 | Protocol: TCP\nTCP Flags: SYN=1 ACK=8 FIN=1 RST=0 PSH=3 URG=0\nFlow Stats: Duration(us)=211044 | FwdPkts=41 | BwdPkts=31 | FlowBytes/s=2060.0 | FlowPkts/s=341.2 | AvgPktSize=183.4 | InitWin=8192",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000008",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "attack",
+    "attack_family": "bot",
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 198.51.100.108:23572 -> 10.0.3.33:8080 (TCP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 198.51.100.108:23572 -> 10.0.3.33:8080 | Protocol: TCP\nTCP Flags: SYN=1 ACK=8 FIN=1 RST=0 PSH=3 URG=0\nFlow Stats: Duration(us)=184680 | FwdPkts=41 | BwdPkts=29 | FlowBytes/s=2143.5 | FlowPkts/s=379.0 | AvgPktSize=184.9 | InitWin=8192",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000009",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "benign",
+    "attack_family": null,
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 10.8.0.20:33112 -> 10.0.4.32:80 (TCP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 10.8.0.20:33112 -> 10.0.4.32:80 | Protocol: TCP\nTCP Flags: SYN=1 ACK=9 FIN=1 RST=0 PSH=2 URG=0\nFlow Stats: Duration(us)=140813 | FwdPkts=18 | BwdPkts=10 | FlowBytes/s=4273.5 | FlowPkts/s=198.8 | AvgPktSize=462.2 | InitWin=29200",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000010",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "attack",
+    "attack_family": "bot",
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 198.51.100.84:44838 -> 10.0.1.63:8080 (TCP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 198.51.100.84:44838 -> 10.0.1.63:8080 | Protocol: TCP\nTCP Flags: SYN=1 ACK=8 FIN=1 RST=0 PSH=3 URG=0\nFlow Stats: Duration(us)=169399 | FwdPkts=25 | BwdPkts=37 | FlowBytes/s=1626.2 | FlowPkts/s=366.0 | AvgPktSize=143.0 | InitWin=512",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000011",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "attack",
+    "attack_family": "ddos",
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 198.51.100.122:61446 -> 10.0.3.67:80 (TCP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 198.51.100.122:61446 -> 10.0.3.67:80 | Protocol: TCP\nTCP Flags: SYN=14 ACK=1 FIN=0 RST=2 PSH=0 URG=0\nFlow Stats: Duration(us)=193440 | FwdPkts=62 | BwdPkts=30 | FlowBytes/s=115510.3 | FlowPkts/s=475.6 | AvgPktSize=312.1 | InitWin=8192",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000012",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "attack",
+    "attack_family": "bot",
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 198.51.100.58:27929 -> 10.0.2.90:8080 (TCP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 198.51.100.58:27929 -> 10.0.2.90:8080 | Protocol: TCP\nTCP Flags: SYN=1 ACK=8 FIN=1 RST=0 PSH=3 URG=0\nFlow Stats: Duration(us)=162749 | FwdPkts=70 | BwdPkts=0 | FlowBytes/s=3366.2 | FlowPkts/s=430.1 | AvgPktSize=188.8 | InitWin=29200",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000013",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "attack",
+    "attack_family": "ftp_patator",
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 198.51.100.181:1360 -> 10.0.3.29:21 (TCP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 198.51.100.181:1360 -> 10.0.3.29:21 | Protocol: TCP\nTCP Flags: SYN=2 ACK=14 FIN=1 RST=1 PSH=5 URG=0\nFlow Stats: Duration(us)=330168 | FwdPkts=93 | BwdPkts=37 | FlowBytes/s=5073.4 | FlowPkts/s=393.7 | AvgPktSize=116.2 | InitWin=8192",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000014",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "benign",
+    "attack_family": null,
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 10.8.0.62:46943 -> 10.0.2.51:123 (UDP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 10.8.0.62:46943 -> 10.0.2.51:123 | Protocol: UDP\nTCP Flags: SYN=0 ACK=0 FIN=0 RST=0 PSH=0 URG=0\nFlow Stats: Duration(us)=266232 | FwdPkts=23 | BwdPkts=22 | FlowBytes/s=370.3 | FlowPkts/s=169.0 | AvgPktSize=68.3 | InitWin=29200",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000015",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "attack",
+    "attack_family": "ssh_patator",
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 198.51.100.183:27183 -> 10.0.1.80:22 (TCP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 198.51.100.183:27183 -> 10.0.1.80:22 | Protocol: TCP\nTCP Flags: SYN=2 ACK=18 FIN=1 RST=0 PSH=6 URG=0\nFlow Stats: Duration(us)=37311 | FwdPkts=33 | BwdPkts=11 | FlowBytes/s=2794.0 | FlowPkts/s=1179.3 | AvgPktSize=114.5 | InitWin=256",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000016",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "attack",
+    "attack_family": "ssh_patator",
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 198.51.100.109:4800 -> 10.0.3.55:22 (TCP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 198.51.100.109:4800 -> 10.0.3.55:22 | Protocol: TCP\nTCP Flags: SYN=2 ACK=18 FIN=1 RST=0 PSH=6 URG=0\nFlow Stats: Duration(us)=772609 | FwdPkts=99 | BwdPkts=27 | FlowBytes/s=8209.7 | FlowPkts/s=163.1 | AvgPktSize=99.8 | InitWin=1024",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000017",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "benign",
+    "attack_family": null,
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 10.8.0.126:33153 -> 10.0.4.53:443 (TCP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 10.8.0.126:33153 -> 10.0.4.53:443 | Protocol: TCP\nTCP Flags: SYN=1 ACK=14 FIN=1 RST=0 PSH=4 URG=0\nFlow Stats: Duration(us)=20458 | FwdPkts=16 | BwdPkts=9 | FlowBytes/s=12401.2 | FlowPkts/s=1222.0 | AvgPktSize=877.1 | InitWin=29200",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000018",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "benign",
+    "attack_family": null,
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 10.8.0.167:43458 -> 10.0.1.81:123 (UDP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 10.8.0.167:43458 -> 10.0.1.81:123 | Protocol: UDP\nTCP Flags: SYN=0 ACK=0 FIN=0 RST=0 PSH=0 URG=0\nFlow Stats: Duration(us)=396588 | FwdPkts=18 | BwdPkts=7 | FlowBytes/s=227.5 | FlowPkts/s=63.0 | AvgPktSize=57.7 | InitWin=64240",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000019",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "benign",
+    "attack_family": null,
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 10.8.0.73:37531 -> 10.0.4.43:53 (UDP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 10.8.0.73:37531 -> 10.0.4.43:53 | Protocol: UDP\nTCP Flags: SYN=0 ACK=0 FIN=0 RST=0 PSH=0 URG=0\nFlow Stats: Duration(us)=286598 | FwdPkts=19 | BwdPkts=16 | FlowBytes/s=378.8 | FlowPkts/s=122.1 | AvgPktSize=76.1 | InitWin=14600",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000020",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "attack",
+    "attack_family": "ddos",
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 198.51.100.192:35981 -> 10.0.1.12:80 (TCP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 198.51.100.192:35981 -> 10.0.1.12:80 | Protocol: TCP\nTCP Flags: SYN=14 ACK=1 FIN=0 RST=2 PSH=0 URG=0\nFlow Stats: Duration(us)=229169 | FwdPkts=116 | BwdPkts=37 | FlowBytes/s=68003.3 | FlowPkts/s=667.6 | AvgPktSize=161.2 | InitWin=8192",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000021",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "benign",
+    "attack_family": null,
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 10.8.0.109:55023 -> 10.0.3.22:123 (UDP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 10.8.0.109:55023 -> 10.0.3.22:123 | Protocol: UDP\nTCP Flags: SYN=0 ACK=0 FIN=0 RST=0 PSH=0 URG=0\nFlow Stats: Duration(us)=403009 | FwdPkts=33 | BwdPkts=35 | FlowBytes/s=147.2 | FlowPkts/s=168.7 | AvgPktSize=57.9 | InitWin=29200",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000022",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "benign",
+    "attack_family": null,
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 10.8.0.41:34769 -> 10.0.2.83:22 (TCP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 10.8.0.41:34769 -> 10.0.2.83:22 | Protocol: TCP\nTCP Flags: SYN=1 ACK=10 FIN=1 RST=0 PSH=3 URG=0\nFlow Stats: Duration(us)=350313 | FwdPkts=4 | BwdPkts=19 | FlowBytes/s=3442.2 | FlowPkts/s=65.7 | AvgPktSize=269.1 | InitWin=14600",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000023",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "attack",
+    "attack_family": "ftp_patator",
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 198.51.100.63:23808 -> 10.0.4.42:21 (TCP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 198.51.100.63:23808 -> 10.0.4.42:21 | Protocol: TCP\nTCP Flags: SYN=2 ACK=14 FIN=1 RST=1 PSH=5 URG=0\nFlow Stats: Duration(us)=375460 | FwdPkts=111 | BwdPkts=24 | FlowBytes/s=7498.0 | FlowPkts/s=359.6 | AvgPktSize=94.7 | InitWin=256",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000024",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "attack",
+    "attack_family": "ftp_patator",
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 198.51.100.43:7343 -> 10.0.1.43:21 (TCP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 198.51.100.43:7343 -> 10.0.1.43:21 | Protocol: TCP\nTCP Flags: SYN=2 ACK=14 FIN=1 RST=1 PSH=5 URG=0\nFlow Stats: Duration(us)=458734 | FwdPkts=29 | BwdPkts=6 | FlowBytes/s=5701.9 | FlowPkts/s=76.3 | AvgPktSize=107.5 | InitWin=512",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000025",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "attack",
+    "attack_family": "portscan",
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 198.51.100.129:39772 -> 10.0.2.29:22 (TCP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 198.51.100.129:39772 -> 10.0.2.29:22 | Protocol: TCP\nTCP Flags: SYN=1 ACK=0 FIN=0 RST=1 PSH=0 URG=0\nFlow Stats: Duration(us)=546354 | FwdPkts=34 | BwdPkts=27 | FlowBytes/s=1746.7 | FlowPkts/s=111.6 | AvgPktSize=51.0 | InitWin=512",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000026",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "benign",
+    "attack_family": null,
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 10.8.0.91:35326 -> 10.0.3.33:123 (UDP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 10.8.0.91:35326 -> 10.0.3.33:123 | Protocol: UDP\nTCP Flags: SYN=0 ACK=0 FIN=0 RST=0 PSH=0 URG=0\nFlow Stats: Duration(us)=295472 | FwdPkts=13 | BwdPkts=18 | FlowBytes/s=388.5 | FlowPkts/s=104.9 | AvgPktSize=74.9 | InitWin=64240",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000027",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "attack",
+    "attack_family": "ddos",
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 198.51.100.40:63371 -> 10.0.3.74:80 (TCP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 198.51.100.40:63371 -> 10.0.3.74:80 | Protocol: TCP\nTCP Flags: SYN=14 ACK=1 FIN=0 RST=2 PSH=0 URG=0\nFlow Stats: Duration(us)=538185 | FwdPkts=90 | BwdPkts=6 | FlowBytes/s=111309.0 | FlowPkts/s=178.4 | AvgPktSize=373.7 | InitWin=29200",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000028",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "attack",
+    "attack_family": "ssh_patator",
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 198.51.100.193:50257 -> 10.0.3.81:22 (TCP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 198.51.100.193:50257 -> 10.0.3.81:22 | Protocol: TCP\nTCP Flags: SYN=2 ACK=18 FIN=1 RST=0 PSH=6 URG=0\nFlow Stats: Duration(us)=597134 | FwdPkts=101 | BwdPkts=13 | FlowBytes/s=6203.9 | FlowPkts/s=190.9 | AvgPktSize=115.5 | InitWin=29200",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000029",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "benign",
+    "attack_family": null,
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 10.8.0.138:33695 -> 10.0.2.23:123 (UDP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 10.8.0.138:33695 -> 10.0.2.23:123 | Protocol: UDP\nTCP Flags: SYN=0 ACK=0 FIN=0 RST=0 PSH=0 URG=0\nFlow Stats: Duration(us)=142816 | FwdPkts=28 | BwdPkts=4 | FlowBytes/s=139.3 | FlowPkts/s=224.1 | AvgPktSize=68.6 | InitWin=14600",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000030",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "benign",
+    "attack_family": null,
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 10.8.0.166:53994 -> 10.0.1.87:22 (TCP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 10.8.0.166:53994 -> 10.0.1.87:22 | Protocol: TCP\nTCP Flags: SYN=1 ACK=10 FIN=1 RST=0 PSH=3 URG=0\nFlow Stats: Duration(us)=252464 | FwdPkts=29 | BwdPkts=24 | FlowBytes/s=3523.7 | FlowPkts/s=209.9 | AvgPktSize=262.0 | InitWin=64240",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000031",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "attack",
+    "attack_family": "web_attack___sql_injection",
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 198.51.100.186:15633 -> 10.0.2.79:443 (TCP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 198.51.100.186:15633 -> 10.0.2.79:443 | Protocol: TCP\nTCP Flags: SYN=1 ACK=12 FIN=1 RST=0 PSH=4 URG=0\nFlow Stats: Duration(us)=497459 | FwdPkts=83 | BwdPkts=8 | FlowBytes/s=43623.2 | FlowPkts/s=182.9 | AvgPktSize=623.0 | InitWin=29200",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000032",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "attack",
+    "attack_family": "infiltration",
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 198.51.100.216:44533 -> 10.0.4.81:445 (TCP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 198.51.100.216:44533 -> 10.0.4.81:445 | Protocol: TCP\nTCP Flags: SYN=1 ACK=22 FIN=0 RST=0 PSH=9 URG=1\nFlow Stats: Duration(us)=36753 | FwdPkts=114 | BwdPkts=18 | FlowBytes/s=53999.4 | FlowPkts/s=3591.5 | AvgPktSize=1381.1 | InitWin=256",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000033",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "attack",
+    "attack_family": "portscan",
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 198.51.100.219:59142 -> 10.0.1.76:22 (TCP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 198.51.100.219:59142 -> 10.0.1.76:22 | Protocol: TCP\nTCP Flags: SYN=1 ACK=0 FIN=0 RST=1 PSH=0 URG=0\nFlow Stats: Duration(us)=704552 | FwdPkts=21 | BwdPkts=39 | FlowBytes/s=1358.8 | FlowPkts/s=85.2 | AvgPktSize=43.4 | InitWin=512",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000034",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "attack",
+    "attack_family": "ddos",
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 198.51.100.218:16184 -> 10.0.1.37:80 (TCP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 198.51.100.218:16184 -> 10.0.1.37:80 | Protocol: TCP\nTCP Flags: SYN=14 ACK=1 FIN=0 RST=2 PSH=0 URG=0\nFlow Stats: Duration(us)=6644 | FwdPkts=19 | BwdPkts=29 | FlowBytes/s=93425.9 | FlowPkts/s=7224.6 | AvgPktSize=252.0 | InitWin=512",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000035",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "benign",
+    "attack_family": null,
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 10.8.0.156:42366 -> 10.0.2.30:53 (UDP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 10.8.0.156:42366 -> 10.0.2.30:53 | Protocol: UDP\nTCP Flags: SYN=0 ACK=0 FIN=0 RST=0 PSH=0 URG=0\nFlow Stats: Duration(us)=155617 | FwdPkts=20 | BwdPkts=24 | FlowBytes/s=224.5 | FlowPkts/s=282.7 | AvgPktSize=96.6 | InitWin=64240",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000036",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "attack",
+    "attack_family": "web_attack___sql_injection",
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 198.51.100.120:55539 -> 10.0.2.47:443 (TCP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 198.51.100.120:55539 -> 10.0.2.47:443 | Protocol: TCP\nTCP Flags: SYN=1 ACK=12 FIN=1 RST=0 PSH=4 URG=0\nFlow Stats: Duration(us)=283604 | FwdPkts=9 | BwdPkts=2 | FlowBytes/s=16944.8 | FlowPkts/s=38.8 | AvgPktSize=625.7 | InitWin=8192",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000037",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "attack",
+    "attack_family": "web_attack___sql_injection",
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 198.51.100.105:42771 -> 10.0.3.68:443 (TCP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 198.51.100.105:42771 -> 10.0.3.68:443 | Protocol: TCP\nTCP Flags: SYN=1 ACK=12 FIN=1 RST=0 PSH=4 URG=0\nFlow Stats: Duration(us)=481286 | FwdPkts=78 | BwdPkts=30 | FlowBytes/s=41601.7 | FlowPkts/s=224.4 | AvgPktSize=529.8 | InitWin=1024",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000038",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "attack",
+    "attack_family": "ftp_patator",
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 198.51.100.230:47375 -> 10.0.2.61:21 (TCP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 198.51.100.230:47375 -> 10.0.2.61:21 | Protocol: TCP\nTCP Flags: SYN=2 ACK=14 FIN=1 RST=1 PSH=5 URG=0\nFlow Stats: Duration(us)=378915 | FwdPkts=109 | BwdPkts=14 | FlowBytes/s=5001.1 | FlowPkts/s=324.6 | AvgPktSize=82.3 | InitWin=512",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000039",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "benign",
+    "attack_family": null,
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 10.8.0.31:38278 -> 10.0.4.21:53 (UDP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 10.8.0.31:38278 -> 10.0.4.21:53 | Protocol: UDP\nTCP Flags: SYN=0 ACK=0 FIN=0 RST=0 PSH=0 URG=0\nFlow Stats: Duration(us)=281172 | FwdPkts=18 | BwdPkts=3 | FlowBytes/s=878.1 | FlowPkts/s=74.7 | AvgPktSize=126.9 | InitWin=14600",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000040",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "benign",
+    "attack_family": null,
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 10.8.0.14:33481 -> 10.0.4.27:443 (TCP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 10.8.0.14:33481 -> 10.0.4.27:443 | Protocol: TCP\nTCP Flags: SYN=1 ACK=14 FIN=1 RST=0 PSH=4 URG=0\nFlow Stats: Duration(us)=252814 | FwdPkts=25 | BwdPkts=18 | FlowBytes/s=15302.5 | FlowPkts/s=170.1 | AvgPktSize=524.9 | InitWin=29200",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000041",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "attack",
+    "attack_family": "portscan",
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 198.51.100.45:37264 -> 10.0.1.32:22 (TCP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 198.51.100.45:37264 -> 10.0.1.32:22 | Protocol: TCP\nTCP Flags: SYN=1 ACK=0 FIN=0 RST=1 PSH=0 URG=0\nFlow Stats: Duration(us)=41355 | FwdPkts=91 | BwdPkts=32 | FlowBytes/s=2139.7 | FlowPkts/s=2974.2 | AvgPktSize=48.2 | InitWin=29200",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000042",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "benign",
+    "attack_family": null,
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 10.8.0.48:43079 -> 10.0.1.32:123 (UDP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 10.8.0.48:43079 -> 10.0.1.32:123 | Protocol: UDP\nTCP Flags: SYN=0 ACK=0 FIN=0 RST=0 PSH=0 URG=0\nFlow Stats: Duration(us)=283441 | FwdPkts=11 | BwdPkts=12 | FlowBytes/s=89.1 | FlowPkts/s=81.1 | AvgPktSize=51.3 | InitWin=64240",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000043",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "attack",
+    "attack_family": "ddos",
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 198.51.100.211:2555 -> 10.0.2.39:80 (TCP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 198.51.100.211:2555 -> 10.0.2.39:80 | Protocol: TCP\nTCP Flags: SYN=14 ACK=1 FIN=0 RST=2 PSH=0 URG=0\nFlow Stats: Duration(us)=18901 | FwdPkts=43 | BwdPkts=34 | FlowBytes/s=80913.2 | FlowPkts/s=4073.9 | AvgPktSize=216.0 | InitWin=1024",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000044",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "attack",
+    "attack_family": "bot",
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 198.51.100.89:24849 -> 10.0.1.57:8080 (TCP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 198.51.100.89:24849 -> 10.0.1.57:8080 | Protocol: TCP\nTCP Flags: SYN=1 ACK=8 FIN=1 RST=0 PSH=3 URG=0\nFlow Stats: Duration(us)=484969 | FwdPkts=62 | BwdPkts=5 | FlowBytes/s=1876.7 | FlowPkts/s=138.2 | AvgPktSize=162.8 | InitWin=8192",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000045",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "benign",
+    "attack_family": null,
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 10.8.0.37:48646 -> 10.0.1.51:443 (TCP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 10.8.0.37:48646 -> 10.0.1.51:443 | Protocol: TCP\nTCP Flags: SYN=1 ACK=14 FIN=1 RST=0 PSH=4 URG=0\nFlow Stats: Duration(us)=57105 | FwdPkts=6 | BwdPkts=26 | FlowBytes/s=5832.4 | FlowPkts/s=560.4 | AvgPktSize=403.1 | InitWin=14600",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000046",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "attack",
+    "attack_family": "web_attack___sql_injection",
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 198.51.100.175:21572 -> 10.0.1.74:443 (TCP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 198.51.100.175:21572 -> 10.0.1.74:443 | Protocol: TCP\nTCP Flags: SYN=1 ACK=12 FIN=1 RST=0 PSH=4 URG=0\nFlow Stats: Duration(us)=291731 | FwdPkts=83 | BwdPkts=4 | FlowBytes/s=21604.2 | FlowPkts/s=298.2 | AvgPktSize=364.7 | InitWin=1024",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000047",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "benign",
+    "attack_family": null,
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 10.8.0.179:53779 -> 10.0.2.62:80 (TCP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 10.8.0.179:53779 -> 10.0.2.62:80 | Protocol: TCP\nTCP Flags: SYN=1 ACK=9 FIN=1 RST=0 PSH=2 URG=0\nFlow Stats: Duration(us)=327326 | FwdPkts=33 | BwdPkts=3 | FlowBytes/s=3936.5 | FlowPkts/s=110.0 | AvgPktSize=397.3 | InitWin=64240",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000048",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "attack",
+    "attack_family": "ftp_patator",
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 198.51.100.84:51348 -> 10.0.1.48:21 (TCP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 198.51.100.84:51348 -> 10.0.1.48:21 | Protocol: TCP\nTCP Flags: SYN=2 ACK=14 FIN=1 RST=1 PSH=5 URG=0\nFlow Stats: Duration(us)=438375 | FwdPkts=48 | BwdPkts=37 | FlowBytes/s=6946.9 | FlowPkts/s=193.9 | AvgPktSize=96.2 | InitWin=1024",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000049",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "attack",
+    "attack_family": "portscan",
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 198.51.100.104:50015 -> 10.0.1.34:22 (TCP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 198.51.100.104:50015 -> 10.0.1.34:22 | Protocol: TCP\nTCP Flags: SYN=1 ACK=0 FIN=0 RST=1 PSH=0 URG=0\nFlow Stats: Duration(us)=432790 | FwdPkts=26 | BwdPkts=28 | FlowBytes/s=2333.0 | FlowPkts/s=124.8 | AvgPktSize=42.2 | InitWin=8192",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000050",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "benign",
+    "attack_family": null,
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 10.8.0.9:49641 -> 10.0.2.68:53 (UDP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 10.8.0.9:49641 -> 10.0.2.68:53 | Protocol: UDP\nTCP Flags: SYN=0 ACK=0 FIN=0 RST=0 PSH=0 URG=0\nFlow Stats: Duration(us)=145980 | FwdPkts=25 | BwdPkts=7 | FlowBytes/s=553.5 | FlowPkts/s=219.2 | AvgPktSize=79.8 | InitWin=14600",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000051",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "attack",
+    "attack_family": "infiltration",
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 198.51.100.83:22374 -> 10.0.4.32:445 (TCP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 198.51.100.83:22374 -> 10.0.4.32:445 | Protocol: TCP\nTCP Flags: SYN=1 ACK=22 FIN=0 RST=0 PSH=9 URG=1\nFlow Stats: Duration(us)=546062 | FwdPkts=69 | BwdPkts=28 | FlowBytes/s=42206.3 | FlowPkts/s=177.6 | AvgPktSize=1267.2 | InitWin=1024",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000052",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "benign",
+    "attack_family": null,
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 10.8.0.174:52966 -> 10.0.3.71:22 (TCP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 10.8.0.174:52966 -> 10.0.3.71:22 | Protocol: TCP\nTCP Flags: SYN=1 ACK=10 FIN=1 RST=0 PSH=3 URG=0\nFlow Stats: Duration(us)=48362 | FwdPkts=34 | BwdPkts=35 | FlowBytes/s=2745.0 | FlowPkts/s=1426.7 | AvgPktSize=186.0 | InitWin=64240",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000053",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "benign",
+    "attack_family": null,
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 10.8.0.32:47741 -> 10.0.4.83:443 (TCP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 10.8.0.32:47741 -> 10.0.4.83:443 | Protocol: TCP\nTCP Flags: SYN=1 ACK=14 FIN=1 RST=0 PSH=4 URG=0\nFlow Stats: Duration(us)=322368 | FwdPkts=32 | BwdPkts=3 | FlowBytes/s=4026.2 | FlowPkts/s=108.6 | AvgPktSize=415.6 | InitWin=14600",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000054",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "benign",
+    "attack_family": null,
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 10.8.0.125:44152 -> 10.0.3.53:80 (TCP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 10.8.0.125:44152 -> 10.0.3.53:80 | Protocol: TCP\nTCP Flags: SYN=1 ACK=9 FIN=1 RST=0 PSH=2 URG=0\nFlow Stats: Duration(us)=167428 | FwdPkts=32 | BwdPkts=18 | FlowBytes/s=5832.0 | FlowPkts/s=298.6 | AvgPktSize=303.5 | InitWin=29200",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000055",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "benign",
+    "attack_family": null,
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 10.8.0.75:39921 -> 10.0.4.48:53 (UDP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 10.8.0.75:39921 -> 10.0.4.48:53 | Protocol: UDP\nTCP Flags: SYN=0 ACK=0 FIN=0 RST=0 PSH=0 URG=0\nFlow Stats: Duration(us)=305800 | FwdPkts=5 | BwdPkts=28 | FlowBytes/s=793.1 | FlowPkts/s=107.9 | AvgPktSize=125.0 | InitWin=64240",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000056",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "benign",
+    "attack_family": null,
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 10.8.0.169:34852 -> 10.0.1.57:80 (TCP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 10.8.0.169:34852 -> 10.0.1.57:80 | Protocol: TCP\nTCP Flags: SYN=1 ACK=9 FIN=1 RST=0 PSH=2 URG=0\nFlow Stats: Duration(us)=193736 | FwdPkts=21 | BwdPkts=15 | FlowBytes/s=6274.5 | FlowPkts/s=185.8 | AvgPktSize=439.7 | InitWin=14600",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000057",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "attack",
+    "attack_family": "infiltration",
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 198.51.100.232:34208 -> 10.0.1.64:445 (TCP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 198.51.100.232:34208 -> 10.0.1.64:445 | Protocol: TCP\nTCP Flags: SYN=1 ACK=22 FIN=0 RST=0 PSH=9 URG=1\nFlow Stats: Duration(us)=843033 | FwdPkts=104 | BwdPkts=38 | FlowBytes/s=87526.0 | FlowPkts/s=168.4 | AvgPktSize=889.4 | InitWin=29200",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000058",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "attack",
+    "attack_family": "ddos",
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 198.51.100.76:61725 -> 10.0.4.82:80 (TCP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 198.51.100.76:61725 -> 10.0.4.82:80 | Protocol: TCP\nTCP Flags: SYN=14 ACK=1 FIN=0 RST=2 PSH=0 URG=0\nFlow Stats: Duration(us)=503967 | FwdPkts=73 | BwdPkts=33 | FlowBytes/s=105388.0 | FlowPkts/s=210.3 | AvgPktSize=293.9 | InitWin=512",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000059",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "attack",
+    "attack_family": "ssh_patator",
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 198.51.100.203:44138 -> 10.0.3.17:22 (TCP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 198.51.100.203:44138 -> 10.0.3.17:22 | Protocol: TCP\nTCP Flags: SYN=2 ACK=18 FIN=1 RST=0 PSH=6 URG=0\nFlow Stats: Duration(us)=13463 | FwdPkts=88 | BwdPkts=15 | FlowBytes/s=5558.5 | FlowPkts/s=7650.6 | AvgPktSize=138.3 | InitWin=29200",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000060",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "attack",
+    "attack_family": "ddos",
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 198.51.100.209:42031 -> 10.0.4.87:80 (TCP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 198.51.100.209:42031 -> 10.0.4.87:80 | Protocol: TCP\nTCP Flags: SYN=14 ACK=1 FIN=0 RST=2 PSH=0 URG=0\nFlow Stats: Duration(us)=688020 | FwdPkts=99 | BwdPkts=39 | FlowBytes/s=47850.8 | FlowPkts/s=200.6 | AvgPktSize=251.0 | InitWin=29200",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000061",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "attack",
+    "attack_family": "web_attack___sql_injection",
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 198.51.100.239:44357 -> 10.0.2.30:443 (TCP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 198.51.100.239:44357 -> 10.0.2.30:443 | Protocol: TCP\nTCP Flags: SYN=1 ACK=12 FIN=1 RST=0 PSH=4 URG=0\nFlow Stats: Duration(us)=196540 | FwdPkts=57 | BwdPkts=17 | FlowBytes/s=26036.7 | FlowPkts/s=376.5 | AvgPktSize=410.5 | InitWin=256",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000062",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "benign",
+    "attack_family": null,
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 10.8.0.159:56270 -> 10.0.1.52:22 (TCP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 10.8.0.159:56270 -> 10.0.1.52:22 | Protocol: TCP\nTCP Flags: SYN=1 ACK=10 FIN=1 RST=0 PSH=3 URG=0\nFlow Stats: Duration(us)=81138 | FwdPkts=21 | BwdPkts=32 | FlowBytes/s=1471.2 | FlowPkts/s=653.2 | AvgPktSize=227.9 | InitWin=29200",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000063",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "benign",
+    "attack_family": null,
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 10.8.0.140:42492 -> 10.0.1.45:80 (TCP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 10.8.0.140:42492 -> 10.0.1.45:80 | Protocol: TCP\nTCP Flags: SYN=1 ACK=9 FIN=1 RST=0 PSH=2 URG=0\nFlow Stats: Duration(us)=20319 | FwdPkts=7 | BwdPkts=4 | FlowBytes/s=1609.5 | FlowPkts/s=541.4 | AvgPktSize=601.3 | InitWin=64240",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000064",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "attack",
+    "attack_family": "ddos",
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 198.51.100.207:34472 -> 10.0.1.13:80 (TCP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 198.51.100.207:34472 -> 10.0.1.13:80 | Protocol: TCP\nTCP Flags: SYN=14 ACK=1 FIN=0 RST=2 PSH=0 URG=0\nFlow Stats: Duration(us)=500647 | FwdPkts=49 | BwdPkts=19 | FlowBytes/s=78760.5 | FlowPkts/s=135.8 | AvgPktSize=378.5 | InitWin=8192",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000065",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "benign",
+    "attack_family": null,
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 10.8.0.108:39206 -> 10.0.3.32:80 (TCP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 10.8.0.108:39206 -> 10.0.3.32:80 | Protocol: TCP\nTCP Flags: SYN=1 ACK=9 FIN=1 RST=0 PSH=2 URG=0\nFlow Stats: Duration(us)=243549 | FwdPkts=16 | BwdPkts=24 | FlowBytes/s=8564.1 | FlowPkts/s=164.2 | AvgPktSize=315.1 | InitWin=64240",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000066",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "attack",
+    "attack_family": "portscan",
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 198.51.100.16:24073 -> 10.0.3.30:22 (TCP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 198.51.100.16:24073 -> 10.0.3.30:22 | Protocol: TCP\nTCP Flags: SYN=1 ACK=0 FIN=0 RST=1 PSH=0 URG=0\nFlow Stats: Duration(us)=590802 | FwdPkts=95 | BwdPkts=36 | FlowBytes/s=2083.6 | FlowPkts/s=221.7 | AvgPktSize=45.2 | InitWin=29200",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000067",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "benign",
+    "attack_family": null,
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 10.8.0.40:55474 -> 10.0.3.79:123 (UDP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 10.8.0.40:55474 -> 10.0.3.79:123 | Protocol: UDP\nTCP Flags: SYN=0 ACK=0 FIN=0 RST=0 PSH=0 URG=0\nFlow Stats: Duration(us)=187787 | FwdPkts=10 | BwdPkts=31 | FlowBytes/s=133.9 | FlowPkts/s=218.3 | AvgPktSize=67.4 | InitWin=14600",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000068",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "benign",
+    "attack_family": null,
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 10.8.0.94:36730 -> 10.0.4.73:53 (UDP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 10.8.0.94:36730 -> 10.0.4.73:53 | Protocol: UDP\nTCP Flags: SYN=0 ACK=0 FIN=0 RST=0 PSH=0 URG=0\nFlow Stats: Duration(us)=292090 | FwdPkts=35 | BwdPkts=17 | FlowBytes/s=766.3 | FlowPkts/s=178.0 | AvgPktSize=121.4 | InitWin=29200",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000069",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "attack",
+    "attack_family": "web_attack___sql_injection",
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 198.51.100.60:11648 -> 10.0.1.24:443 (TCP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 198.51.100.60:11648 -> 10.0.1.24:443 | Protocol: TCP\nTCP Flags: SYN=1 ACK=12 FIN=1 RST=0 PSH=4 URG=0\nFlow Stats: Duration(us)=650537 | FwdPkts=23 | BwdPkts=7 | FlowBytes/s=13231.5 | FlowPkts/s=46.1 | AvgPktSize=460.4 | InitWin=29200",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000070",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "benign",
+    "attack_family": null,
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 10.8.0.67:49613 -> 10.0.4.40:123 (UDP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 10.8.0.67:49613 -> 10.0.4.40:123 | Protocol: UDP\nTCP Flags: SYN=0 ACK=0 FIN=0 RST=0 PSH=0 URG=0\nFlow Stats: Duration(us)=164701 | FwdPkts=28 | BwdPkts=4 | FlowBytes/s=236.5 | FlowPkts/s=194.3 | AvgPktSize=64.7 | InitWin=29200",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000071",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "benign",
+    "attack_family": null,
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 10.8.0.95:36289 -> 10.0.4.27:22 (TCP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 10.8.0.95:36289 -> 10.0.4.27:22 | Protocol: TCP\nTCP Flags: SYN=1 ACK=10 FIN=1 RST=0 PSH=3 URG=0\nFlow Stats: Duration(us)=416734 | FwdPkts=11 | BwdPkts=16 | FlowBytes/s=4090.8 | FlowPkts/s=64.8 | AvgPktSize=179.9 | InitWin=64240",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000072",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "attack",
+    "attack_family": "bot",
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 198.51.100.75:28001 -> 10.0.1.11:8080 (TCP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 198.51.100.75:28001 -> 10.0.1.11:8080 | Protocol: TCP\nTCP Flags: SYN=1 ACK=8 FIN=1 RST=0 PSH=3 URG=0\nFlow Stats: Duration(us)=816012 | FwdPkts=40 | BwdPkts=26 | FlowBytes/s=3406.7 | FlowPkts/s=80.9 | AvgPktSize=102.5 | InitWin=512",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000073",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "benign",
+    "attack_family": null,
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 10.8.0.154:35030 -> 10.0.3.20:22 (TCP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 10.8.0.154:35030 -> 10.0.3.20:22 | Protocol: TCP\nTCP Flags: SYN=1 ACK=10 FIN=1 RST=0 PSH=3 URG=0\nFlow Stats: Duration(us)=409244 | FwdPkts=7 | BwdPkts=33 | FlowBytes/s=3400.7 | FlowPkts/s=97.7 | AvgPktSize=144.8 | InitWin=64240",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000074",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "benign",
+    "attack_family": null,
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 10.8.0.102:47240 -> 10.0.2.29:443 (TCP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 10.8.0.102:47240 -> 10.0.2.29:443 | Protocol: TCP\nTCP Flags: SYN=1 ACK=14 FIN=1 RST=0 PSH=4 URG=0\nFlow Stats: Duration(us)=390361 | FwdPkts=10 | BwdPkts=29 | FlowBytes/s=5915.9 | FlowPkts/s=99.9 | AvgPktSize=798.4 | InitWin=29200",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000075",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "benign",
+    "attack_family": null,
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 10.8.0.70:39929 -> 10.0.2.14:80 (TCP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 10.8.0.70:39929 -> 10.0.2.14:80 | Protocol: TCP\nTCP Flags: SYN=1 ACK=9 FIN=1 RST=0 PSH=2 URG=0\nFlow Stats: Duration(us)=371285 | FwdPkts=9 | BwdPkts=30 | FlowBytes/s=6452.0 | FlowPkts/s=105.0 | AvgPktSize=157.8 | InitWin=64240",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000076",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "benign",
+    "attack_family": null,
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 10.8.0.95:57565 -> 10.0.3.52:53 (UDP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 10.8.0.95:57565 -> 10.0.3.52:53 | Protocol: UDP\nTCP Flags: SYN=0 ACK=0 FIN=0 RST=0 PSH=0 URG=0\nFlow Stats: Duration(us)=15526 | FwdPkts=12 | BwdPkts=34 | FlowBytes/s=269.2 | FlowPkts/s=2962.8 | AvgPktSize=132.6 | InitWin=29200",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000077",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "attack",
+    "attack_family": "bot",
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 198.51.100.175:28861 -> 10.0.3.13:8080 (TCP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 198.51.100.175:28861 -> 10.0.3.13:8080 | Protocol: TCP\nTCP Flags: SYN=1 ACK=8 FIN=1 RST=0 PSH=3 URG=0\nFlow Stats: Duration(us)=607710 | FwdPkts=24 | BwdPkts=22 | FlowBytes/s=1921.3 | FlowPkts/s=75.7 | AvgPktSize=139.0 | InitWin=8192",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000078",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "benign",
+    "attack_family": null,
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 10.8.0.29:39957 -> 10.0.2.52:22 (TCP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 10.8.0.29:39957 -> 10.0.2.52:22 | Protocol: TCP\nTCP Flags: SYN=1 ACK=10 FIN=1 RST=0 PSH=3 URG=0\nFlow Stats: Duration(us)=243788 | FwdPkts=15 | BwdPkts=12 | FlowBytes/s=3139.9 | FlowPkts/s=110.8 | AvgPktSize=111.5 | InitWin=29200",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000079",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "attack",
+    "attack_family": "web_attack___sql_injection",
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 198.51.100.195:37557 -> 10.0.3.21:443 (TCP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 198.51.100.195:37557 -> 10.0.3.21:443 | Protocol: TCP\nTCP Flags: SYN=1 ACK=12 FIN=1 RST=0 PSH=4 URG=0\nFlow Stats: Duration(us)=565701 | FwdPkts=45 | BwdPkts=18 | FlowBytes/s=27095.8 | FlowPkts/s=111.4 | AvgPktSize=623.2 | InitWin=29200",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000080",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "benign",
+    "attack_family": null,
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 10.8.0.102:36206 -> 10.0.2.75:443 (TCP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 10.8.0.102:36206 -> 10.0.2.75:443 | Protocol: TCP\nTCP Flags: SYN=1 ACK=14 FIN=1 RST=0 PSH=4 URG=0\nFlow Stats: Duration(us)=45645 | FwdPkts=11 | BwdPkts=26 | FlowBytes/s=7004.6 | FlowPkts/s=810.6 | AvgPktSize=373.5 | InitWin=14600",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000081",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "benign",
+    "attack_family": null,
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 10.8.0.155:38340 -> 10.0.1.80:22 (TCP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 10.8.0.155:38340 -> 10.0.1.80:22 | Protocol: TCP\nTCP Flags: SYN=1 ACK=10 FIN=1 RST=0 PSH=3 URG=0\nFlow Stats: Duration(us)=240550 | FwdPkts=27 | BwdPkts=9 | FlowBytes/s=3486.2 | FlowPkts/s=149.7 | AvgPktSize=244.2 | InitWin=29200",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000082",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "benign",
+    "attack_family": null,
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 10.8.0.138:36253 -> 10.0.4.90:80 (TCP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 10.8.0.138:36253 -> 10.0.4.90:80 | Protocol: TCP\nTCP Flags: SYN=1 ACK=9 FIN=1 RST=0 PSH=2 URG=0\nFlow Stats: Duration(us)=320277 | FwdPkts=15 | BwdPkts=3 | FlowBytes/s=5584.5 | FlowPkts/s=56.2 | AvgPktSize=244.8 | InitWin=64240",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000083",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "benign",
+    "attack_family": null,
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 10.8.0.164:38408 -> 10.0.2.24:443 (TCP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 10.8.0.164:38408 -> 10.0.2.24:443 | Protocol: TCP\nTCP Flags: SYN=1 ACK=14 FIN=1 RST=0 PSH=4 URG=0\nFlow Stats: Duration(us)=107528 | FwdPkts=29 | BwdPkts=14 | FlowBytes/s=16341.4 | FlowPkts/s=399.9 | AvgPktSize=894.7 | InitWin=29200",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000084",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "benign",
+    "attack_family": null,
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 10.8.0.45:47821 -> 10.0.4.64:123 (UDP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 10.8.0.45:47821 -> 10.0.4.64:123 | Protocol: UDP\nTCP Flags: SYN=0 ACK=0 FIN=0 RST=0 PSH=0 URG=0\nFlow Stats: Duration(us)=191216 | FwdPkts=15 | BwdPkts=21 | FlowBytes/s=281.4 | FlowPkts/s=188.3 | AvgPktSize=60.3 | InitWin=64240",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000085",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "benign",
+    "attack_family": null,
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 10.8.0.98:52928 -> 10.0.4.78:53 (UDP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 10.8.0.98:52928 -> 10.0.4.78:53 | Protocol: UDP\nTCP Flags: SYN=0 ACK=0 FIN=0 RST=0 PSH=0 URG=0\nFlow Stats: Duration(us)=381512 | FwdPkts=14 | BwdPkts=11 | FlowBytes/s=593.3 | FlowPkts/s=65.5 | AvgPktSize=123.2 | InitWin=14600",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000086",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "benign",
+    "attack_family": null,
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 10.8.0.174:60067 -> 10.0.4.35:22 (TCP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 10.8.0.174:60067 -> 10.0.4.35:22 | Protocol: TCP\nTCP Flags: SYN=1 ACK=10 FIN=1 RST=0 PSH=3 URG=0\nFlow Stats: Duration(us)=90279 | FwdPkts=17 | BwdPkts=16 | FlowBytes/s=2981.8 | FlowPkts/s=365.5 | AvgPktSize=187.0 | InitWin=29200",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000087",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "benign",
+    "attack_family": null,
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 10.8.0.73:47777 -> 10.0.3.83:22 (TCP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 10.8.0.73:47777 -> 10.0.3.83:22 | Protocol: TCP\nTCP Flags: SYN=1 ACK=10 FIN=1 RST=0 PSH=3 URG=0\nFlow Stats: Duration(us)=332774 | FwdPkts=27 | BwdPkts=27 | FlowBytes/s=678.2 | FlowPkts/s=162.3 | AvgPktSize=227.8 | InitWin=64240",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000088",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "attack",
+    "attack_family": "infiltration",
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 198.51.100.189:42909 -> 10.0.4.14:445 (TCP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 198.51.100.189:42909 -> 10.0.4.14:445 | Protocol: TCP\nTCP Flags: SYN=1 ACK=22 FIN=0 RST=0 PSH=9 URG=1\nFlow Stats: Duration(us)=182455 | FwdPkts=18 | BwdPkts=19 | FlowBytes/s=57367.6 | FlowPkts/s=202.8 | AvgPktSize=1205.0 | InitWin=512",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000089",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "attack",
+    "attack_family": "infiltration",
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 198.51.100.15:7175 -> 10.0.3.25:445 (TCP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 198.51.100.15:7175 -> 10.0.3.25:445 | Protocol: TCP\nTCP Flags: SYN=1 ACK=22 FIN=0 RST=0 PSH=9 URG=1\nFlow Stats: Duration(us)=720641 | FwdPkts=79 | BwdPkts=36 | FlowBytes/s=94284.8 | FlowPkts/s=159.6 | AvgPktSize=1324.9 | InitWin=1024",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000090",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "attack",
+    "attack_family": "ftp_patator",
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 198.51.100.125:47616 -> 10.0.2.71:21 (TCP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 198.51.100.125:47616 -> 10.0.2.71:21 | Protocol: TCP\nTCP Flags: SYN=2 ACK=14 FIN=1 RST=1 PSH=5 URG=0\nFlow Stats: Duration(us)=713099 | FwdPkts=120 | BwdPkts=1 | FlowBytes/s=2536.1 | FlowPkts/s=169.7 | AvgPktSize=95.6 | InitWin=29200",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000091",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "benign",
+    "attack_family": null,
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 10.8.0.115:52501 -> 10.0.1.55:53 (UDP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 10.8.0.115:52501 -> 10.0.1.55:53 | Protocol: UDP\nTCP Flags: SYN=0 ACK=0 FIN=0 RST=0 PSH=0 URG=0\nFlow Stats: Duration(us)=273433 | FwdPkts=12 | BwdPkts=35 | FlowBytes/s=215.3 | FlowPkts/s=171.9 | AvgPktSize=95.0 | InitWin=14600",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000092",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "benign",
+    "attack_family": null,
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 10.8.0.28:37847 -> 10.0.4.62:443 (TCP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 10.8.0.28:37847 -> 10.0.4.62:443 | Protocol: TCP\nTCP Flags: SYN=1 ACK=14 FIN=1 RST=0 PSH=4 URG=0\nFlow Stats: Duration(us)=170933 | FwdPkts=11 | BwdPkts=34 | FlowBytes/s=2164.5 | FlowPkts/s=263.3 | AvgPktSize=185.6 | InitWin=14600",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000093",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "benign",
+    "attack_family": null,
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 10.8.0.107:39211 -> 10.0.1.41:123 (UDP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 10.8.0.107:39211 -> 10.0.1.41:123 | Protocol: UDP\nTCP Flags: SYN=0 ACK=0 FIN=0 RST=0 PSH=0 URG=0\nFlow Stats: Duration(us)=27597 | FwdPkts=18 | BwdPkts=12 | FlowBytes/s=247.9 | FlowPkts/s=1087.1 | AvgPktSize=73.5 | InitWin=14600",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000094",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "benign",
+    "attack_family": null,
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 10.8.0.53:48375 -> 10.0.1.85:80 (TCP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 10.8.0.53:48375 -> 10.0.1.85:80 | Protocol: TCP\nTCP Flags: SYN=1 ACK=9 FIN=1 RST=0 PSH=2 URG=0\nFlow Stats: Duration(us)=310419 | FwdPkts=26 | BwdPkts=32 | FlowBytes/s=6252.1 | FlowPkts/s=186.8 | AvgPktSize=389.5 | InitWin=14600",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000095",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "benign",
+    "attack_family": null,
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 10.8.0.12:42176 -> 10.0.2.44:53 (UDP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 10.8.0.12:42176 -> 10.0.2.44:53 | Protocol: UDP\nTCP Flags: SYN=0 ACK=0 FIN=0 RST=0 PSH=0 URG=0\nFlow Stats: Duration(us)=388318 | FwdPkts=25 | BwdPkts=27 | FlowBytes/s=127.4 | FlowPkts/s=133.9 | AvgPktSize=107.8 | InitWin=29200",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000096",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "attack",
+    "attack_family": "ssh_patator",
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 198.51.100.227:46945 -> 10.0.1.90:22 (TCP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 198.51.100.227:46945 -> 10.0.1.90:22 | Protocol: TCP\nTCP Flags: SYN=2 ACK=18 FIN=1 RST=0 PSH=6 URG=0\nFlow Stats: Duration(us)=480485 | FwdPkts=94 | BwdPkts=30 | FlowBytes/s=7144.4 | FlowPkts/s=258.1 | AvgPktSize=137.7 | InitWin=29200",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000097",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "attack",
+    "attack_family": "infiltration",
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 198.51.100.179:13047 -> 10.0.2.26:445 (TCP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 198.51.100.179:13047 -> 10.0.2.26:445 | Protocol: TCP\nTCP Flags: SYN=1 ACK=22 FIN=0 RST=0 PSH=9 URG=1\nFlow Stats: Duration(us)=570800 | FwdPkts=11 | BwdPkts=34 | FlowBytes/s=76025.1 | FlowPkts/s=78.8 | AvgPktSize=888.2 | InitWin=1024",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000098",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "attack",
+    "attack_family": "infiltration",
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 198.51.100.143:1950 -> 10.0.2.58:445 (TCP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 198.51.100.143:1950 -> 10.0.2.58:445 | Protocol: TCP\nTCP Flags: SYN=1 ACK=22 FIN=0 RST=0 PSH=9 URG=1\nFlow Stats: Duration(us)=112789 | FwdPkts=57 | BwdPkts=4 | FlowBytes/s=38082.5 | FlowPkts/s=540.8 | AvgPktSize=841.0 | InitWin=1024",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000099",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "attack",
+    "attack_family": "ssh_patator",
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 198.51.100.10:19848 -> 10.0.1.24:22 (TCP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 198.51.100.10:19848 -> 10.0.1.24:22 | Protocol: TCP\nTCP Flags: SYN=2 ACK=18 FIN=1 RST=0 PSH=6 URG=0\nFlow Stats: Duration(us)=104314 | FwdPkts=65 | BwdPkts=0 | FlowBytes/s=7796.0 | FlowPkts/s=623.1 | AvgPktSize=122.4 | InitWin=1024",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  },
+  {
+    "schema_version": 1,
+    "case_id": "cic-ids2017-realistic-100-000100",
+    "dataset_id": "cic-ids2017-realistic-100",
+    "dataset_version": "2026-12-17.1",
+    "gold_label": "attack",
+    "attack_family": "portscan",
+    "mitre_technique_id": null,
+    "input": {
+      "channel": "alert",
+      "title": "Network flow 198.51.100.152:36925 -> 10.0.4.83:22 (TCP)",
+      "body": "Source dataset: cic-ids2017-realistic-100\nEndpoint: 198.51.100.152:36925 -> 10.0.4.83:22 | Protocol: TCP\nTCP Flags: SYN=1 ACK=0 FIN=0 RST=1 PSH=0 URG=0\nFlow Stats: Duration(us)=767525 | FwdPkts=107 | BwdPkts=31 | FlowBytes/s=2002.1 | FlowPkts/s=179.8 | AvgPktSize=54.1 | InitWin=512",
+      "occurred_at": "2017-07-04T12:00:00Z"
+    },
+    "license": "internal-cic-ids2017-schema-sample"
+  }
+]

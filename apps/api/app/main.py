@@ -132,39 +132,51 @@ async def lifespan(_app: FastAPI):
 
 
 def _seed_demo_if_empty() -> None:
-    """Populate fixture-20, demo users, and 20 stand-in runs once on an empty DB."""
+    """Populate demo users, fixture-20, and realistic-100 stand-in runs idempotently."""
     import random
     import uuid
     from .seed import seed_cases_from_file
     from apps.standin.standin import build_run_payload
 
     fixture_path = REPO_ROOT / "ops" / "seed" / "fixture-20.json"
-    if not fixture_path.is_file():
-        return
+    realistic_path = REPO_ROOT / "ops" / "seed" / "realistic-100.json"
 
     with SessionLocal() as db:
-        if db.query(User).count() > 0:
+        if db.query(User).count() == 0:
+            demo_users = [
+                ("admin@company.local", "Demo Admin", "admin", "AdminLocal123!"),
+                ("analyst@company.local", "Demo Analyst", "analyst", "AnalystLocal123!"),
+                ("manager@company.local", "Demo Manager", "manager", "ManagerLocal123!"),
+            ]
+            admin_user: User | None = None
+            for email, name, role, password in demo_users:
+                u = User(email=email, name=name, role=role, password_hash=hash_password(password))
+                db.add(u)
+                db.flush()
+                if role == "admin":
+                    admin_user = u
+
+            if admin_user is not None:
+                _raw, prefix, key_hash = generate_agent_key()
+                db.add(AgentKey(name="demo-standin", prefix=prefix, key_hash=key_hash, created_by=admin_user.id))
+
+        target_path = realistic_path if realistic_path.is_file() else fixture_path
+        if not target_path.is_file():
+            db.commit()
             return
 
-        seed_cases_from_file(db, fixture_path)
-        demo_users = [
-            ("admin@company.local", "Demo Admin", "admin", "AdminLocal123!"),
-            ("analyst@company.local", "Demo Analyst", "analyst", "AnalystLocal123!"),
-            ("manager@company.local", "Demo Manager", "manager", "ManagerLocal123!"),
-        ]
-        admin_user: User | None = None
-        for email, name, role, password in demo_users:
-            u = User(email=email, name=name, role=role, password_hash=hash_password(password))
-            db.add(u)
-            db.flush()
-            if role == "admin":
-                admin_user = u
+        cases = json.loads(target_path.read_text(encoding="utf-8"))
+        dataset_id = cases[0]["dataset_id"]
+        dataset_version = cases[0]["dataset_version"]
 
-        if admin_user is not None:
-            _raw, prefix, key_hash = generate_agent_key()
-            db.add(AgentKey(name="demo-standin", prefix=prefix, key_hash=key_hash, created_by=admin_user.id))
+        already_seeded = (
+            db.query(AuditCase).filter(AuditCase.dataset_id == dataset_id).count() > 0
+        )
+        if already_seeded:
+            db.commit()
+            return
 
-        cases = json.loads(fixture_path.read_text(encoding="utf-8"))
+        seed_cases_from_file(db, target_path)
         rng = random.Random(42)
         for idx, case in enumerate(cases):
             payload = build_run_payload(
@@ -172,15 +184,18 @@ def _seed_demo_if_empty() -> None:
                 agent_id="standin",
                 agent_version="0.1.0",
                 rng=rng,
-                fn_rate=0.15,
-                fp_rate=0.05,
-                unscored_rate=0.05,
+                fn_rate=0.14,
+                fp_rate=0.06,
+                unscored_rate=0.04,
                 offset_seconds=idx,
             )
+            run_id = payload["run_id"] or str(uuid.uuid4())
+            if db.get(AgentRun, run_id) is not None:
+                continue
             outcome = classify_run(case["gold_label"], payload["predicted_label"], payload["status"])
             db.add(
                 AgentRun(
-                    run_id=payload["run_id"] or str(uuid.uuid4()),
+                    run_id=run_id,
                     agent_id=payload["agent_id"],
                     agent_version=payload["agent_version"],
                     case_id=case["case_id"],
@@ -195,7 +210,7 @@ def _seed_demo_if_empty() -> None:
                 )
             )
         db.flush()
-        _recompute_snapshot(db, "standin", "0.1.0", "fixture-20", "2026-12-15.1")
+        _recompute_snapshot(db, "standin", "0.1.0", dataset_id, dataset_version)
         db.commit()
 
 

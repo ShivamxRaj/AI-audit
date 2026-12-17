@@ -21,11 +21,14 @@ def test_convert_csv_stratified_sample(tmp_path: Path) -> None:
 
     with csv_path.open("w", encoding="utf-8", newline="") as f:
         writer = csv.writer(f)
-        writer.writerow([" Destination Port", "Flow Duration", "Total Fwd Packets", "Total Backward Packets", "Flow Bytes/s", " Label"])
+        writer.writerow([
+            " Destination Port", "Flow Duration", "Total Fwd Packets", "Total Backward Packets",
+            "Flow Bytes/s", "SYN Flag Count", "ACK Flag Count", "RST Flag Count", " Label",
+        ])
         for i in range(60):
-            writer.writerow([22, 1200 + i, 10, 8, 5000, "FTP-Patator"])
+            writer.writerow([22, 1200 + i, 10, 8, 5000, 1, 0, 1, "FTP-Patator"])
         for i in range(60):
-            writer.writerow([443, 800 + i, 4, 4, 1200, "BENIGN"])
+            writer.writerow([443, 800 + i, 4, 4, 1200, 1, 1, 0, "BENIGN"])
 
     stats = convert_csv_to_cases(csv_path, out_path, attack_count=50, benign_count=50, seed=42)
     assert stats == {"total": 100, "attack": 50, "benign": 50}
@@ -35,7 +38,7 @@ def test_convert_csv_stratified_sample(tmp_path: Path) -> None:
     assert sum(1 for c in cases if c["gold_label"] == "attack") == 50
     assert sum(1 for c in cases if c["gold_label"] == "benign") == 50
     assert all(c["schema_version"] == 1 for c in cases)
-    assert all("Destination Port:" in c["input"]["body"] for c in cases)
+    assert all("TCP Flags: SYN=" in c["input"]["body"] for c in cases)
 
 
 def test_convert_csv_rejects_attack_only_dataset(tmp_path: Path) -> None:
