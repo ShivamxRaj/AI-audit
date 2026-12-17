@@ -21,6 +21,7 @@ export function App() {
   const [authChecked, setAuthChecked] = useState(false);
   const [page, setPage] = useState<Page>("runs");
   const [selectedRunId, setSelectedRunId] = useState<string | null>(null);
+  const [runFilterOutcome, setRunFilterOutcome] = useState<string>("");
 
   useEffect(() => {
     api
@@ -43,11 +44,16 @@ export function App() {
     setPage("detail");
   };
 
+  const openFilteredRuns = (outcome: string) => {
+    setRunFilterOutcome(outcome);
+    setPage("runs");
+  };
+
   return (
     <div>
       <header className="topbar">
         <div>
-          <strong>AI Agent Audit &amp; Accuracy Dashboard</strong>{" "}
+          <span className="brand-title">AI Agent Audit &amp; Accuracy Dashboard</span>{" "}
           <span className="user-meta">
             ({user.name} · {user.role})
           </span>
@@ -79,11 +85,17 @@ export function App() {
       </header>
 
       <main className="container">
-        {page === "runs" && <RunListPage onOpenRun={openRun} />}
+        {page === "runs" && (
+          <RunListPage
+            outcomeClass={runFilterOutcome}
+            onOutcomeChange={setRunFilterOutcome}
+            onOpenRun={openRun}
+          />
+        )}
         {page === "detail" && selectedRunId && (
           <RunDetailPage runId={selectedRunId} onBack={() => setPage("runs")} />
         )}
-        {page === "metrics" && <MetricsPage />}
+        {page === "metrics" && <MetricsPage onDrillDown={openFilteredRuns} />}
         {page === "missed" && <MissedAttacksPage onOpenRun={openRun} />}
         {page === "admin" && user.role === "admin" && <AdminPage />}
       </main>
@@ -139,22 +151,40 @@ function LoginPage({ onLogin }: { onLogin: (user: User) => void }) {
   );
 }
 
-function RunListPage({ onOpenRun }: { onOpenRun: (runId: string) => void }) {
+function RunListPage({
+  outcomeClass,
+  onOutcomeChange,
+  onOpenRun,
+}: {
+  outcomeClass: string;
+  onOutcomeChange: (val: string) => void;
+  onOpenRun: (runId: string) => void;
+}) {
   const [runs, setRuns] = useState<RunSummary[]>([]);
   const [total, setTotal] = useState(0);
   const [caseId, setCaseId] = useState("");
-  const [outcomeClass, setOutcomeClass] = useState("");
+  const [offset, setOffset] = useState(0);
   const [error, setError] = useState<string | null>(null);
+  const limit = 25;
+
+  useEffect(() => {
+    setOffset(0);
+  }, [caseId, outcomeClass]);
 
   useEffect(() => {
     api
-      .listRuns({ case_id: caseId || undefined, outcome_class: outcomeClass || undefined, limit: 100 })
+      .listRuns({
+        case_id: caseId || undefined,
+        outcome_class: outcomeClass || undefined,
+        limit,
+        offset,
+      })
       .then((res) => {
         setRuns(res.items);
         setTotal(res.total);
       })
       .catch((err) => setError(err instanceof Error ? err.message : "Failed to load runs"));
-  }, [caseId, outcomeClass]);
+  }, [caseId, outcomeClass, offset]);
 
   return (
     <div className="card">
@@ -172,7 +202,7 @@ function RunListPage({ onOpenRun }: { onOpenRun: (runId: string) => void }) {
             key={pill.label}
             type="button"
             className={`pill ${outcomeClass === pill.value ? "active" : ""}`}
-            onClick={() => setOutcomeClass(pill.value)}
+            onClick={() => onOutcomeChange(pill.value)}
           >
             {pill.label}
           </button>
@@ -185,7 +215,7 @@ function RunListPage({ onOpenRun }: { onOpenRun: (runId: string) => void }) {
           value={caseId}
           onChange={(e) => setCaseId(e.target.value)}
         />
-        <select value={outcomeClass} onChange={(e) => setOutcomeClass(e.target.value)}>
+        <select value={outcomeClass} onChange={(e) => onOutcomeChange(e.target.value)}>
           <option value="">All classes</option>
           <option value="TP">TP</option>
           <option value="FP">FP</option>
@@ -198,34 +228,59 @@ function RunListPage({ onOpenRun }: { onOpenRun: (runId: string) => void }) {
       {runs.length === 0 ? (
         <p>No runs found.</p>
       ) : (
-        <table>
-          <thead>
-            <tr>
-              <th>Time</th>
-              <th>Agent</th>
-              <th>Case ID</th>
-              <th>Predicted</th>
-              <th>Gold</th>
-              <th>Outcome</th>
-            </tr>
-          </thead>
-          <tbody>
-            {runs.map((r) => (
-              <tr key={r.run_id} className="clickable" onClick={() => onOpenRun(r.run_id)}>
-                <td>{r.started_at}</td>
-                <td>
-                  {r.agent_id} ({r.agent_version})
-                </td>
-                <td>{r.case_id ?? "—"}</td>
-                <td>{r.predicted_label}</td>
-                <td>{r.gold_label ?? "—"}</td>
-                <td>
-                  <span className={`badge badge-${r.outcome_class}`}>{r.outcome_class}</span>
-                </td>
+        <>
+          <table>
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Agent</th>
+                <th>Case ID</th>
+                <th>Predicted</th>
+                <th>Gold</th>
+                <th>Outcome</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {runs.map((r) => (
+                <tr key={r.run_id} className="clickable" onClick={() => onOpenRun(r.run_id)}>
+                  <td>{r.started_at}</td>
+                  <td>
+                    {r.agent_id} ({r.agent_version})
+                  </td>
+                  <td>{r.case_id ?? "—"}</td>
+                  <td>{r.predicted_label}</td>
+                  <td>{r.gold_label ?? "—"}</td>
+                  <td>
+                    <span className={`badge badge-${r.outcome_class}`}>{r.outcome_class}</span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <div className="pagination">
+            <span>
+              Showing {offset + 1}–{Math.min(offset + runs.length, total)} of {total}
+            </span>
+            <div className="controls mb-0">
+              <button
+                type="button"
+                className="btn secondary"
+                disabled={offset === 0}
+                onClick={() => setOffset(Math.max(0, offset - limit))}
+              >
+                ← Prev
+              </button>
+              <button
+                type="button"
+                className="btn secondary"
+                disabled={offset + limit >= total}
+                onClick={() => setOffset(offset + limit)}
+              >
+                Next →
+              </button>
+            </div>
+          </div>
+        </>
       )}
     </div>
   );
@@ -279,70 +334,86 @@ function RunDetailPage({ runId, onBack }: { runId: string; onBack: () => void })
             ? `${(detail.confidence * 100).toFixed(0)}%`
             : "n/a"}
         </p>
-
-        {detail.input && (
-          <div>
-            <h3>Alert Input (Plain Text)</h3>
-            <p>
-              <strong>{detail.input.title}</strong> ({detail.input.channel})
-            </p>
-            <pre className="plain-text">{detail.input.body}</pre>
-          </div>
-        )}
-
-        <h3>Steps</h3>
-        <ol>
-          {detail.steps.map((s) => (
-            <li key={s.seq}>
-              <strong>[{s.type}] {s.name}:</strong> {s.detail}
-            </li>
-          ))}
-        </ol>
-
-        <h3>Claimed Evidence</h3>
-        <ul>
-          {detail.evidence.map((ev, i) => (
-            <li key={i}>
-              {ev.claim} (<code>{ev.source_ref}</code>)
-            </li>
-          ))}
-        </ul>
       </div>
 
-      <div className="card">
-        <h3 className="mt-0">Analyst Feedback (Does not overwrite Gold Label)</h3>
-        <form onSubmit={handleFeedback} className="stack-form-narrow">
-          <select value={verdict} onChange={(e) => setVerdict(e.target.value as "right" | "wrong")}>
-            <option value="right">Right</option>
-            <option value="wrong">Wrong</option>
-          </select>
-          <textarea
-            rows={2}
-            placeholder="Optional comment..."
-            value={comment}
-            onChange={(e) => setComment(e.target.value)}
-          />
-          <button type="submit" className="btn">
-            Save Feedback
-          </button>
-        </form>
+      <div className="detail-grid">
+        <div>
+          {detail.input && (
+            <div className="card">
+              <h3 className="mt-0">Alert Input (Plain Text)</h3>
+              <p>
+                <strong>{detail.input.title}</strong> ({detail.input.channel})
+              </p>
+              <pre className="plain-text">{detail.input.body}</pre>
+            </div>
+          )}
 
-        {detail.feedback.length > 0 && (
-          <ul className="mt-1">
-            {detail.feedback.map((fb) => (
-              <li key={fb.id}>
-                <strong>{fb.verdict.toUpperCase()}</strong> by {fb.user_name} at {fb.created_at}
-                {fb.comment ? ` — ${fb.comment}` : ""}
-              </li>
-            ))}
-          </ul>
-        )}
+          <div className="card">
+            <h3 className="mt-0">Claimed Evidence</h3>
+            <ul>
+              {detail.evidence.map((ev, i) => (
+                <li key={i}>
+                  {ev.claim} (<code>{ev.source_ref}</code>)
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        <div>
+          <div className="card">
+            <h3 className="mt-0">Agent Investigation Timeline</h3>
+            <ol className="timeline">
+              {detail.steps.map((s) => (
+                <li key={s.seq} className="timeline-item">
+                  <div className="timeline-head">
+                    <span className="step-type">{s.type}</span>
+                    <strong>
+                      #{s.seq} {s.name}
+                    </strong>
+                  </div>
+                  <div className="timeline-detail">{s.detail}</div>
+                </li>
+              ))}
+            </ol>
+          </div>
+
+          <div className="card">
+            <h3 className="mt-0">Analyst Feedback (Does not overwrite Gold Label)</h3>
+            <form onSubmit={handleFeedback} className="stack-form-narrow">
+              <select value={verdict} onChange={(e) => setVerdict(e.target.value as "right" | "wrong")}>
+                <option value="right">Right</option>
+                <option value="wrong">Wrong</option>
+              </select>
+              <textarea
+                rows={2}
+                placeholder="Optional comment..."
+                value={comment}
+                onChange={(e) => setComment(e.target.value)}
+              />
+              <button type="submit" className="btn">
+                Save Feedback
+              </button>
+            </form>
+
+            {detail.feedback.length > 0 && (
+              <ul className="mt-1">
+                {detail.feedback.map((fb) => (
+                  <li key={fb.id}>
+                    <strong>{fb.verdict.toUpperCase()}</strong> by {fb.user_name} at {fb.created_at}
+                    {fb.comment ? ` — ${fb.comment}` : ""}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
       </div>
     </div>
   );
 }
 
-function MetricsPage() {
+function MetricsPage({ onDrillDown }: { onDrillDown: (outcome: string) => void }) {
   const [m, setM] = useState<MetricsSnapshot | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -380,7 +451,7 @@ function MetricsPage() {
           <div className="metric-value">{formatPct(m.recall)}</div>
           <div className="metric-n">n = {m.tp + m.fn} real attacks</div>
         </div>
-        <div className="metric-box">
+        <div className="metric-box alert-fn">
           <div className="metric-label">Missed Attacks (FN)</div>
           <div className="metric-value">{m.fn}</div>
           <div className="metric-n">n = {m.tp + m.fn} real attacks</div>
@@ -405,6 +476,63 @@ function MetricsPage() {
           <div className="metric-value">{m.unscored}</div>
           <div className="metric-n">n = {m.n_total} total runs</div>
         </div>
+      </div>
+
+      <div className="card">
+        <h3 className="mt-0">Confusion Matrix (Click a cell to inspect runs)</h3>
+        <table className="matrix-table">
+          <thead>
+            <tr>
+              <th>Gold \ Predicted</th>
+              <th>Predicted: Attack</th>
+              <th>Predicted: Benign</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th>Gold: Attack</th>
+              <td>
+                <button
+                  type="button"
+                  className="matrix-cell matrix-tp"
+                  onClick={() => onDrillDown("TP")}
+                >
+                  TP: {m.tp} (Caught)
+                </button>
+              </td>
+              <td>
+                <button
+                  type="button"
+                  className="matrix-cell matrix-fn"
+                  onClick={() => onDrillDown("FN")}
+                >
+                  FN: {m.fn} (Missed Attack)
+                </button>
+              </td>
+            </tr>
+            <tr>
+              <th>Gold: Benign</th>
+              <td>
+                <button
+                  type="button"
+                  className="matrix-cell matrix-fp"
+                  onClick={() => onDrillDown("FP")}
+                >
+                  FP: {m.fp} (False Alarm)
+                </button>
+              </td>
+              <td>
+                <button
+                  type="button"
+                  className="matrix-cell matrix-tn"
+                  onClick={() => onDrillDown("TN")}
+                >
+                  TN: {m.tn} (Correct Ignore)
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </div>
   );
