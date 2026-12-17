@@ -50,30 +50,38 @@ export function App() {
   };
 
   return (
-    <div>
-      <header className="topbar">
+    <div className="app-shell">
+      <aside className="sidebar">
         <div>
-          <span className="brand-title">AI Agent Audit &amp; Accuracy Dashboard</span>{" "}
-          <span className="user-meta">
-            ({user.name} · {user.role})
-          </span>
-        </div>
-        <nav className="nav">
-          <button className={page === "runs" ? "active" : ""} onClick={() => setPage("runs")}>
-            Run List
-          </button>
-          <button className={page === "metrics" ? "active" : ""} onClick={() => setPage("metrics")}>
-            Metrics
-          </button>
-          <button className={page === "missed" ? "active" : ""} onClick={() => setPage("missed")}>
-            Missed Attacks
-          </button>
-          {user.role === "admin" && (
-            <button className={page === "admin" ? "active" : ""} onClick={() => setPage("admin")}>
-              Admin
+          <div className="sidebar-brand">
+            <span className="brand-title">AI Agent Audit</span>
+            <span className="brand-sub">Accuracy &amp; SOC Scorecard (v1)</span>
+          </div>
+          <nav className="sidebar-nav">
+            <button className={page === "runs" ? "active" : ""} onClick={() => setPage("runs")}>
+              Run List
             </button>
-          )}
+            <button className={page === "metrics" ? "active" : ""} onClick={() => setPage("metrics")}>
+              Metrics
+            </button>
+            <button className={page === "missed" ? "active" : ""} onClick={() => setPage("missed")}>
+              Missed Attacks
+            </button>
+            {user.role === "admin" && (
+              <button className={page === "admin" ? "active" : ""} onClick={() => setPage("admin")}>
+                Admin
+              </button>
+            )}
+          </nav>
+        </div>
+
+        <div className="sidebar-footer">
+          <div className="user-card">
+            <div className="user-name">{user.name}</div>
+            <div className="user-meta">{user.role}</div>
+          </div>
           <button
+            className="btn secondary"
             onClick={async () => {
               await api.logout();
               setUser(null);
@@ -81,23 +89,25 @@ export function App() {
           >
             Logout
           </button>
-        </nav>
-      </header>
+        </div>
+      </aside>
 
-      <main className="container">
-        {page === "runs" && (
-          <RunListPage
-            outcomeClass={runFilterOutcome}
-            onOutcomeChange={setRunFilterOutcome}
-            onOpenRun={openRun}
-          />
-        )}
-        {page === "detail" && selectedRunId && (
-          <RunDetailPage runId={selectedRunId} onBack={() => setPage("runs")} />
-        )}
-        {page === "metrics" && <MetricsPage onDrillDown={openFilteredRuns} />}
-        {page === "missed" && <MissedAttacksPage onOpenRun={openRun} />}
-        {page === "admin" && user.role === "admin" && <AdminPage />}
+      <main className="main-content">
+        <div className="container">
+          {page === "runs" && (
+            <RunListPage
+              outcomeClass={runFilterOutcome}
+              onOutcomeChange={setRunFilterOutcome}
+              onOpenRun={openRun}
+            />
+          )}
+          {page === "detail" && selectedRunId && (
+            <RunDetailPage runId={selectedRunId} onBack={() => setPage("runs")} />
+          )}
+          {page === "metrics" && <MetricsPage onDrillDown={openFilteredRuns} />}
+          {page === "missed" && <MissedAttacksPage onOpenRun={openRun} />}
+          {page === "admin" && user.role === "admin" && <AdminPage />}
+        </div>
       </main>
     </div>
   );
@@ -413,6 +423,16 @@ function RunDetailPage({ runId, onBack }: { runId: string; onBack: () => void })
   );
 }
 
+function ScoreMeter({ value, fillClass }: { value: number | null; fillClass: string }) {
+  const pct = value === null ? 0 : Math.max(0, Math.min(100, Math.round(value * 100)));
+  return (
+    <svg className="meter-svg" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true">
+      <rect className="meter-track" x="0" y="0" width="100" height="6" />
+      <rect className={fillClass} x="0" y="0" width={pct} height="6" />
+    </svg>
+  );
+}
+
 function MetricsPage({ onDrillDown }: { onDrillDown: (outcome: string) => void }) {
   const [m, setM] = useState<MetricsSnapshot | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -435,6 +455,14 @@ function MetricsPage({ onDrillDown }: { onDrillDown: (outcome: string) => void }
     );
   }
 
+  const distribution = [
+    { key: "TP", label: "TP (Caught)", count: m.tp },
+    { key: "FN", label: "FN (Missed Attack)", count: m.fn },
+    { key: "TN", label: "TN (Benign)", count: m.tn },
+    { key: "FP", label: "FP (False Alarm)", count: m.fp },
+    { key: "unscored", label: "Unscored", count: m.unscored },
+  ];
+
   return (
     <div>
       <div className="card">
@@ -449,6 +477,7 @@ function MetricsPage({ onDrillDown }: { onDrillDown: (outcome: string) => void }
         <div className="metric-box primary">
           <div className="metric-label">Recall (Headline)</div>
           <div className="metric-value">{formatPct(m.recall)}</div>
+          <ScoreMeter value={m.recall} fillClass="meter-fill-primary" />
           <div className="metric-n">n = {m.tp + m.fn} real attacks</div>
         </div>
         <div className="metric-box alert-fn">
@@ -459,6 +488,7 @@ function MetricsPage({ onDrillDown }: { onDrillDown: (outcome: string) => void }
         <div className="metric-box">
           <div className="metric-label">Precision</div>
           <div className="metric-value">{formatPct(m.precision)}</div>
+          <ScoreMeter value={m.precision} fillClass="meter-fill-ok" />
           <div className="metric-n">n = {m.tp + m.fp} predicted attacks</div>
         </div>
         <div className="metric-box">
@@ -469,6 +499,7 @@ function MetricsPage({ onDrillDown }: { onDrillDown: (outcome: string) => void }
         <div className="metric-box">
           <div className="metric-label">Accuracy</div>
           <div className="metric-value">{formatPct(m.accuracy)}</div>
+          <ScoreMeter value={m.accuracy} fillClass="meter-fill-neutral" />
           <div className="metric-n">n = {m.n_scored} scored cases</div>
         </div>
         <div className="metric-box">
@@ -478,61 +509,82 @@ function MetricsPage({ onDrillDown }: { onDrillDown: (outcome: string) => void }
         </div>
       </div>
 
-      <div className="card">
-        <h3 className="mt-0">Confusion Matrix (Click a cell to inspect runs)</h3>
-        <table className="matrix-table">
-          <thead>
-            <tr>
-              <th>Gold \ Predicted</th>
-              <th>Predicted: Attack</th>
-              <th>Predicted: Benign</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th>Gold: Attack</th>
-              <td>
-                <button
-                  type="button"
-                  className="matrix-cell matrix-tp"
-                  onClick={() => onDrillDown("TP")}
-                >
-                  TP: {m.tp} (Caught)
-                </button>
-              </td>
-              <td>
-                <button
-                  type="button"
-                  className="matrix-cell matrix-fn"
-                  onClick={() => onDrillDown("FN")}
-                >
-                  FN: {m.fn} (Missed Attack)
-                </button>
-              </td>
-            </tr>
-            <tr>
-              <th>Gold: Benign</th>
-              <td>
-                <button
-                  type="button"
-                  className="matrix-cell matrix-fp"
-                  onClick={() => onDrillDown("FP")}
-                >
-                  FP: {m.fp} (False Alarm)
-                </button>
-              </td>
-              <td>
-                <button
-                  type="button"
-                  className="matrix-cell matrix-tn"
-                  onClick={() => onDrillDown("TN")}
-                >
-                  TN: {m.tn} (Correct Ignore)
-                </button>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+      <div className="detail-grid">
+        <div className="card">
+          <h3 className="mt-0">Outcome Distribution (n = {m.n_total})</h3>
+          <div className="bar-chart">
+            {distribution.map((row) => {
+              const widthPct = m.n_total > 0 ? Math.round((row.count / m.n_total) * 100) : 0;
+              return (
+                <div key={row.key} className="bar-row">
+                  <span className="bar-label">{row.label}</span>
+                  <svg className="bar-svg" viewBox="0 0 100 16" preserveAspectRatio="none" aria-hidden="true">
+                    <rect className="meter-track" x="0" y="0" width="100" height="16" />
+                    <rect className={`bar-fill-${row.key}`} x="0" y="0" width={widthPct} height="16" />
+                  </svg>
+                  <span className="bar-count">{row.count}</span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="card">
+          <h3 className="mt-0">Confusion Matrix (Click a cell to inspect runs)</h3>
+          <table className="matrix-table">
+            <thead>
+              <tr>
+                <th>Gold \ Predicted</th>
+                <th>Predicted: Attack</th>
+                <th>Predicted: Benign</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th>Gold: Attack</th>
+                <td>
+                  <button
+                    type="button"
+                    className="matrix-cell matrix-tp"
+                    onClick={() => onDrillDown("TP")}
+                  >
+                    TP: {m.tp} (Caught)
+                  </button>
+                </td>
+                <td>
+                  <button
+                    type="button"
+                    className="matrix-cell matrix-fn"
+                    onClick={() => onDrillDown("FN")}
+                  >
+                    FN: {m.fn} (Missed Attack)
+                  </button>
+                </td>
+              </tr>
+              <tr>
+                <th>Gold: Benign</th>
+                <td>
+                  <button
+                    type="button"
+                    className="matrix-cell matrix-fp"
+                    onClick={() => onDrillDown("FP")}
+                  >
+                    FP: {m.fp} (False Alarm)
+                  </button>
+                </td>
+                <td>
+                  <button
+                    type="button"
+                    className="matrix-cell matrix-tn"
+                    onClick={() => onDrillDown("TN")}
+                  >
+                    TN: {m.tn} (Correct Ignore)
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   );
