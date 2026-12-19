@@ -23,6 +23,17 @@ function formatUtcTimestamp(date: Date): string {
   return `${date.toISOString().slice(0, 19).replace("T", " ")} UTC`;
 }
 
+function formatStatusTimestamp(date: Date): string {
+  const datePart = date.toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+  const timePart = date.toISOString().slice(11, 16);
+  return `${datePart} • ${timePart} UTC`;
+}
+
 function formatPct(value: number | null): string {
   if (value === null) return "n/a";
   return `${(value * 100).toFixed(1)}%`;
@@ -38,6 +49,14 @@ export function App() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
   const [lastRefresh, setLastRefresh] = useState<Date>(() => new Date());
+  const [systemOnline, setSystemOnline] = useState<boolean>(true);
+
+  useEffect(() => {
+    api
+      .ready()
+      .then(() => setSystemOnline(true))
+      .catch(() => setSystemOnline(false));
+  }, [refreshKey]);
 
   const handleRefresh = () => {
     setRefreshKey((k) => k + 1);
@@ -165,6 +184,39 @@ export function App() {
         </div>
 
         <div className="sidebar-footer">
+          {sidebarCollapsed ? (
+            <div
+              className="status-card-dot-only"
+              title={`${systemOnline ? "System Online" : "System Offline"} — ${formatStatusTimestamp(lastRefresh)}`}
+            >
+              <span className={`status-dot ${systemOnline ? "" : "offline"}`} />
+            </div>
+          ) : (
+            <div className={`status-card ${systemOnline ? "" : "offline"}`}>
+              <div>
+                <div className="status-head">
+                  <span className={`status-dot ${systemOnline ? "" : "offline"}`} />
+                  <span className={`status-text ${systemOnline ? "" : "offline"}`}>
+                    {systemOnline ? "System Online" : "System Offline"}
+                  </span>
+                </div>
+                <div className="status-meta">Last Updated:</div>
+                <div className="status-meta">{formatStatusTimestamp(lastRefresh)}</div>
+              </div>
+              <svg
+                className={`pulse-svg ${systemOnline ? "" : "offline"}`}
+                viewBox="0 0 36 22"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M1 12h7l3-4 4 9 4-14 3 12 3-3h10" />
+              </svg>
+            </div>
+          )}
           {sidebarCollapsed ? (
             <div className="user-avatar" title={`${user.name} (${user.role})`}>
               {initials}

@@ -90,6 +90,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export const api = {
+  ready: () => request<{ status: string }>("/api/ready"),
   me: () => request<User>("/api/v1/me"),
   login: (email: string, password: string) =>
     request<User>("/api/v1/auth/login", {
