@@ -778,45 +778,105 @@ function MetricsPage({
 
   return (
     <div>
-      <div className="card">
-        <h2 className="mt-0">Scorecard Snapshot</h2>
-        <p className="subtext">
-          Agent: {m.agent_id} ({m.agent_version}) · Dataset: {m.dataset_id} ({m.dataset_version}) ·
-          Generated: {m.generated_at}
-        </p>
+      <div className="page-hero">
+        <span className="page-hero-icon admin" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <line x1="18" y1="20" x2="18" y2="10" />
+            <line x1="12" y1="20" x2="12" y2="4" />
+            <line x1="6" y1="20" x2="6" y2="14" />
+          </svg>
+        </span>
+        <div>
+          <h2 className="page-hero-title">Metrics &amp; Scorecard</h2>
+          <p className="page-hero-sub">
+            Agent: {m.agent_id} ({m.agent_version}) · Dataset: {m.dataset_id} ({m.dataset_version}) ·
+            Generated: {m.generated_at}
+          </p>
+        </div>
       </div>
 
       <div className="grid-metrics">
         <div className="metric-box primary">
-          <div className="metric-label">Recall (Headline)</div>
+          <div className="metric-card-head">
+            <span className="metric-icon recall" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <circle cx="12" cy="12" r="9" />
+                <circle cx="12" cy="12" r="4" />
+              </svg>
+            </span>
+            <div className="metric-label">Recall (Headline)</div>
+          </div>
           <div className="metric-value">{formatPct(m.recall)}</div>
           <ScoreMeter value={m.recall} fillClass="meter-fill-primary" />
           <div className="metric-n">n = {m.tp + m.fn} real attacks</div>
         </div>
         <div className="metric-box alert-fn">
-          <div className="metric-label">Missed Attacks (FN)</div>
+          <div className="metric-card-head">
+            <span className="metric-icon fn" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                <line x1="9" y1="9" x2="15" y2="15" />
+                <line x1="15" y1="9" x2="9" y2="15" />
+              </svg>
+            </span>
+            <div className="metric-label">Missed Attacks (FN)</div>
+          </div>
           <div className="metric-value">{m.fn}</div>
           <div className="metric-n">n = {m.tp + m.fn} real attacks</div>
         </div>
         <div className="metric-box">
-          <div className="metric-label">Precision</div>
+          <div className="metric-card-head">
+            <span className="metric-icon precision" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                <path d="m9 12 2 2 4-4" />
+                <circle cx="12" cy="12" r="9" />
+              </svg>
+            </span>
+            <div className="metric-label">Precision</div>
+          </div>
           <div className="metric-value">{formatPct(m.precision)}</div>
           <ScoreMeter value={m.precision} fillClass="meter-fill-ok" />
           <div className="metric-n">n = {m.tp + m.fp} predicted attacks</div>
         </div>
         <div className="metric-box">
-          <div className="metric-label">False Positives (FP)</div>
+          <div className="metric-card-head">
+            <span className="metric-icon fp" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+                <line x1="12" y1="9" x2="12" y2="13" />
+                <line x1="12" y1="17" x2="12.01" y2="17" />
+              </svg>
+            </span>
+            <div className="metric-label">False Positives (FP)</div>
+          </div>
           <div className="metric-value">{m.fp}</div>
           <div className="metric-n">n = {m.fp + m.tn} benign cases</div>
         </div>
         <div className="metric-box">
-          <div className="metric-label">Accuracy</div>
+          <div className="metric-card-head">
+            <span className="metric-icon accuracy" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M12 2a10 10 0 1 0 10 10" />
+                <path d="m12 12 6-6" />
+              </svg>
+            </span>
+            <div className="metric-label">Accuracy</div>
+          </div>
           <div className="metric-value">{formatPct(m.accuracy)}</div>
           <ScoreMeter value={m.accuracy} fillClass="meter-fill-neutral" />
           <div className="metric-n">n = {m.n_scored} scored cases</div>
         </div>
         <div className="metric-box">
-          <div className="metric-label">Unscored</div>
+          <div className="metric-card-head">
+            <span className="metric-icon unscored" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <ellipse cx="12" cy="5" rx="9" ry="3" />
+                <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3" />
+                <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" />
+              </svg>
+            </span>
+            <div className="metric-label">Unscored</div>
+          </div>
           <div className="metric-value">{m.unscored}</div>
           <div className="metric-n">n = {m.n_total} total runs</div>
         </div>
@@ -824,18 +884,29 @@ function MetricsPage({
 
       <div className="detail-grid">
         <div className="card">
-          <h3 className="mt-0">Outcome Distribution (n = {m.n_total})</h3>
+          <div className="section-head">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+              <path d="M21.21 15.89A10 10 0 1 1 8 2.83" />
+              <path d="M22 12A10 10 0 0 0 12 2v10z" />
+            </svg>
+            <div>
+              <h3 className="section-head-title">Outcome Distribution (n = {m.n_total})</h3>
+            </div>
+          </div>
           <div className="bar-chart">
             {distribution.map((row) => {
-              const widthPct = m.n_total > 0 ? Math.round((row.count / m.n_total) * 100) : 0;
+              const pct = m.n_total > 0 ? (row.count / m.n_total) * 100 : 0;
               return (
                 <div key={row.key} className="bar-row">
                   <span className="bar-label">{row.label}</span>
                   <svg className="bar-svg" viewBox="0 0 100 16" preserveAspectRatio="none" aria-hidden="true">
                     <rect className="meter-track" x="0" y="0" width="100" height="16" />
-                    <rect className={`bar-fill-${row.key}`} x="0" y="0" width={widthPct} height="16" />
+                    <rect className={`bar-fill-${row.key}`} x="0" y="0" width={Math.round(pct)} height="16" />
                   </svg>
-                  <span className="bar-count">{row.count}</span>
+                  <div className="bar-meta">
+                    <span className="bar-count">{row.count}</span>
+                    <span className="bar-pct">{pct.toFixed(1)}%</span>
+                  </div>
                 </div>
               );
             })}
@@ -843,7 +914,17 @@ function MetricsPage({
         </div>
 
         <div className="card">
-          <h3 className="mt-0">Confusion Matrix (Click a cell to inspect runs)</h3>
+          <div className="section-head">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+              <rect x="3" y="3" width="8" height="8" rx="1" />
+              <rect x="13" y="3" width="8" height="8" rx="1" />
+              <rect x="3" y="13" width="8" height="8" rx="1" />
+              <rect x="13" y="13" width="8" height="8" rx="1" />
+            </svg>
+            <div>
+              <h3 className="section-head-title">Confusion Matrix (Click a cell to inspect runs)</h3>
+            </div>
+          </div>
           <table className="matrix-table">
             <thead>
               <tr>

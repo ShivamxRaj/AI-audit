@@ -828,6 +828,56 @@ button.revoke-btn svg {
   height: 14px;
 }
 
+.metric-card-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.35rem;
+}
+
+.metric-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.metric-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.metric-icon.recall { background: #dbeafe; color: #1d4ed8; }
+.metric-icon.fn { background: #fee2e2; color: #dc2626; }
+.metric-icon.precision { background: #dcfce7; color: #16a34a; }
+.metric-icon.fp { background: #fef9c3; color: #ca8a04; }
+.metric-icon.accuracy { background: #e0f2fe; color: #0284c7; }
+.metric-icon.unscored { background: #e2e8f0; color: #475569; }
+
+.bar-row {
+  display: grid;
+  grid-template-columns: 155px 1fr 96px;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.86rem;
+}
+
+.bar-meta {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.bar-pct {
+  color: #64748b;
+  font-weight: 500;
+  font-size: 0.8rem;
+}
+
 .detail-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -924,14 +974,6 @@ button.matrix-tn { background: #e0f2fe; border-color: #7dd3fc; color: #075985; }
 .bar-chart {
   display: grid;
   gap: 0.7rem;
-}
-
-.bar-row {
-  display: grid;
-  grid-template-columns: 155px 1fr 64px;
-  align-items: center;
-  gap: 0.75rem;
-  font-size: 0.86rem;
 }
 
 .bar-label {
