@@ -11,6 +11,18 @@ import {
 
 type Page = "runs" | "detail" | "metrics" | "missed" | "admin";
 
+const PAGE_LABELS: Record<Page, string> = {
+  runs: "Run List",
+  detail: "Run Detail",
+  metrics: "Metrics & Scorecard",
+  missed: "Missed Attacks",
+  admin: "Admin Console",
+};
+
+function formatUtcTimestamp(date: Date): string {
+  return `${date.toISOString().slice(0, 19).replace("T", " ")} UTC`;
+}
+
 function formatPct(value: number | null): string {
   if (value === null) return "n/a";
   return `${(value * 100).toFixed(1)}%`;
@@ -23,6 +35,13 @@ export function App() {
   const [selectedRunId, setSelectedRunId] = useState<string | null>(null);
   const [runFilterOutcome, setRunFilterOutcome] = useState<string>("");
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
+  const [lastRefresh, setLastRefresh] = useState<Date>(() => new Date());
+
+  const handleRefresh = () => {
+    setRefreshKey((k) => k + 1);
+    setLastRefresh(new Date());
+  };
 
   useEffect(() => {
     if (!showLogoutConfirm) return;
@@ -100,20 +119,34 @@ export function App() {
       </aside>
 
       <main className="main-content">
+        <div className="content-navbar">
+          <span className="content-navbar-title">{PAGE_LABELS[page]}</span>
+          <div className="refresh-group">
+            <span>Last refresh: {formatUtcTimestamp(lastRefresh)}</span>
+            <button type="button" className="refresh-btn" onClick={handleRefresh}>
+              ↻ Refresh
+            </button>
+          </div>
+        </div>
         <div className="container">
           {page === "runs" && (
             <RunListPage
               outcomeClass={runFilterOutcome}
               onOutcomeChange={setRunFilterOutcome}
               onOpenRun={openRun}
+              refreshKey={refreshKey}
             />
           )}
           {page === "detail" && selectedRunId && (
-            <RunDetailPage runId={selectedRunId} onBack={() => setPage("runs")} />
+            <RunDetailPage
+              runId={selectedRunId}
+              onBack={() => setPage("runs")}
+              refreshKey={refreshKey}
+            />
           )}
-          {page === "metrics" && <MetricsPage onDrillDown={openFilteredRuns} />}
-          {page === "missed" && <MissedAttacksPage onOpenRun={openRun} />}
-          {page === "admin" && user.role === "admin" && <AdminPage />}
+          {page === "metrics" && <MetricsPage onDrillDown={openFilteredRuns} refreshKey={refreshKey} />}
+          {page === "missed" && <MissedAttacksPage onOpenRun={openRun} refreshKey={refreshKey} />}
+          {page === "admin" && user.role === "admin" && <AdminPage refreshKey={refreshKey} />}
         </div>
       </main>
 
@@ -211,10 +244,12 @@ function RunListPage({
   outcomeClass,
   onOutcomeChange,
   onOpenRun,
+  refreshKey,
 }: {
   outcomeClass: string;
   onOutcomeChange: (val: string) => void;
   onOpenRun: (runId: string) => void;
+  refreshKey: number;
 }) {
   const [runs, setRuns] = useState<RunSummary[]>([]);
   const [total, setTotal] = useState(0);
@@ -240,7 +275,7 @@ function RunListPage({
         setTotal(res.total);
       })
       .catch((err) => setError(err instanceof Error ? err.message : "Failed to load runs"));
-  }, [caseId, outcomeClass, offset]);
+  }, [caseId, outcomeClass, offset, refreshKey]);
 
   return (
     <div className="card">
@@ -342,7 +377,15 @@ function RunListPage({
   );
 }
 
-function RunDetailPage({ runId, onBack }: { runId: string; onBack: () => void }) {
+function RunDetailPage({
+  runId,
+  onBack,
+  refreshKey,
+}: {
+  runId: string;
+  onBack: () => void;
+  refreshKey: number;
+}) {
   const [detail, setDetail] = useState<RunDetail | null>(null);
   const [verdict, setVerdict] = useState<"right" | "wrong">("right");
   const [comment, setComment] = useState("");
@@ -355,7 +398,7 @@ function RunDetailPage({ runId, onBack }: { runId: string; onBack: () => void })
       .catch((err) => setError(err instanceof Error ? err.message : "Failed to load run"));
   };
 
-  useEffect(load, [runId]);
+  useEffect(load, [runId, refreshKey]);
 
   const handleFeedback = async (e: FormEvent) => {
     e.preventDefault();
@@ -479,7 +522,13 @@ function ScoreMeter({ value, fillClass }: { value: number | null; fillClass: str
   );
 }
 
-function MetricsPage({ onDrillDown }: { onDrillDown: (outcome: string) => void }) {
+function MetricsPage({
+  onDrillDown,
+  refreshKey,
+}: {
+  onDrillDown: (outcome: string) => void;
+  refreshKey: number;
+}) {
   const [m, setM] = useState<MetricsSnapshot | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -488,7 +537,7 @@ function MetricsPage({ onDrillDown }: { onDrillDown: (outcome: string) => void }
       .getMetrics()
       .then(setM)
       .catch((err) => setError(err instanceof Error ? err.message : "Failed to load metrics"));
-  }, []);
+  }, [refreshKey]);
 
   if (error) return <div className="error-text">{error}</div>;
   if (!m) return <div>Loading metrics...</div>;
@@ -636,7 +685,13 @@ function MetricsPage({ onDrillDown }: { onDrillDown: (outcome: string) => void }
   );
 }
 
-function MissedAttacksPage({ onOpenRun }: { onOpenRun: (runId: string) => void }) {
+function MissedAttacksPage({
+  onOpenRun,
+  refreshKey,
+}: {
+  onOpenRun: (runId: string) => void;
+  refreshKey: number;
+}) {
   const [items, setItems] = useState<MissedAttack[]>([]);
   const [total, setTotal] = useState(0);
   const [error, setError] = useState<string | null>(null);
@@ -649,7 +704,7 @@ function MissedAttacksPage({ onOpenRun }: { onOpenRun: (runId: string) => void }
         setTotal(res.total);
       })
       .catch((err) => setError(err instanceof Error ? err.message : "Failed to load missed attacks"));
-  }, []);
+  }, [refreshKey]);
 
   return (
     <div className="card">
@@ -687,7 +742,7 @@ function MissedAttacksPage({ onOpenRun }: { onOpenRun: (runId: string) => void }
   );
 }
 
-function AdminPage() {
+function AdminPage({ refreshKey }: { refreshKey: number }) {
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
   const [role, setRole] = useState<Role>("analyst");
@@ -706,7 +761,7 @@ function AdminPage() {
       .catch((err) => setStatusMsg(err instanceof Error ? err.message : "Failed to load keys"));
   };
 
-  useEffect(loadKeys, []);
+  useEffect(loadKeys, [refreshKey]);
 
   const handleCreateUser = async (e: FormEvent) => {
     e.preventDefault();
