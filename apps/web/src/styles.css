@@ -18,6 +18,10 @@ body {
 }
 
 .sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
   width: 240px;
   flex-shrink: 0;
   background: #0f172a;
@@ -157,6 +161,8 @@ button.refresh-btn:hover {
     flex-direction: column;
   }
   .sidebar {
+    position: static;
+    height: auto;
     width: 100%;
   }
 }
