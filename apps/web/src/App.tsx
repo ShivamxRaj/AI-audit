@@ -402,13 +402,13 @@ function RunListPage({
   const [runs, setRuns] = useState<RunSummary[]>([]);
   const [total, setTotal] = useState(0);
   const [caseId, setCaseId] = useState("");
+  const [limit, setLimit] = useState(15);
   const [offset, setOffset] = useState(0);
   const [error, setError] = useState<string | null>(null);
-  const limit = 25;
 
   useEffect(() => {
     setOffset(0);
-  }, [caseId, outcomeClass]);
+  }, [caseId, outcomeClass, limit]);
 
   useEffect(() => {
     api
@@ -423,7 +423,11 @@ function RunListPage({
         setTotal(res.total);
       })
       .catch((err) => setError(err instanceof Error ? err.message : "Failed to load runs"));
-  }, [caseId, outcomeClass, offset, refreshKey]);
+  }, [caseId, outcomeClass, limit, offset, refreshKey]);
+
+  const totalPages = Math.max(1, Math.ceil(total / limit));
+  const currentPage = Math.floor(offset / limit) + 1;
+  const pageNumbers = Array.from({ length: totalPages }, (_, i) => i + 1);
 
   return (
     <div className="card">
@@ -497,25 +501,56 @@ function RunListPage({
             </tbody>
           </table>
           <div className="pagination">
-            <span>
-              Showing {offset + 1}–{Math.min(offset + runs.length, total)} of {total}
-            </span>
-            <div className="controls mb-0">
+            <div className="pagination-left">
+              <label className="rows-per-page">
+                <span>Rows per page:</span>
+                <select
+                  value={limit}
+                  onChange={(e) => setLimit(Number(e.target.value))}
+                >
+                  <option value={10}>10</option>
+                  <option value={15}>15</option>
+                  <option value={25}>25</option>
+                  <option value={50}>50</option>
+                </select>
+              </label>
+              <span>
+                {offset + 1}-{Math.min(offset + runs.length, total)} of {total}
+              </span>
+            </div>
+            <div className="pagination-right">
+              {pageNumbers.map((num) => (
+                <button
+                  key={num}
+                  type="button"
+                  className={`page-num ${num === currentPage ? "active" : ""}`}
+                  aria-current={num === currentPage ? "page" : undefined}
+                  onClick={() => setOffset((num - 1) * limit)}
+                >
+                  {num}
+                </button>
+              ))}
               <button
                 type="button"
-                className="btn secondary"
+                className="page-chevron"
+                aria-label="Previous page"
                 disabled={offset === 0}
                 onClick={() => setOffset(Math.max(0, offset - limit))}
               >
-                Prev
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <polyline points="15 18 9 12 15 6" />
+                </svg>
               </button>
               <button
                 type="button"
-                className="btn secondary"
+                className="page-chevron"
+                aria-label="Next page"
                 disabled={offset + limit >= total}
                 onClick={() => setOffset(offset + limit)}
               >
-                Next
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <polyline points="9 18 15 12 9 6" />
+                </svg>
               </button>
             </div>
           </div>

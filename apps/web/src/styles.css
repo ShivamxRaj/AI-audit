@@ -572,9 +572,90 @@ button.pill.active {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
   margin-top: 1rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid #e2e8f0;
   font-size: 0.86rem;
   color: #475569;
+}
+
+.pagination-left {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.rows-per-page {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.rows-per-page select {
+  padding: 0.25rem 0.45rem;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.pagination-right {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+button.page-num {
+  min-width: 30px;
+  height: 30px;
+  padding: 0 0.45rem;
+  border-radius: 9999px;
+  border: none;
+  background: transparent;
+  color: #2563eb;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button.page-num:hover {
+  background: #eff6ff;
+}
+
+button.page-num.active {
+  background: #2563eb;
+  color: #ffffff;
+}
+
+button.page-chevron {
+  width: 30px;
+  height: 30px;
+  border-radius: 9999px;
+  border: none;
+  background: transparent;
+  color: #475569;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+}
+
+button.page-chevron:hover:not(:disabled) {
+  background: #f1f5f9;
+  color: #0f172a;
+}
+
+button.page-chevron:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+button.page-chevron svg {
+  width: 16px;
+  height: 16px;
 }
 
 .detail-grid {
