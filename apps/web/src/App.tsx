@@ -1280,13 +1280,11 @@ function AdminPage({ refreshKey }: { refreshKey: number }) {
                   <td>
                     {k.revoked_at ? (
                       <span className="key-status-pill revoked" title={`Revoked at ${k.revoked_at}`}>
-                        <span className="key-status-dot" />
-                        <span>Revoked</span>
+                        Revoked
                       </span>
                     ) : (
                       <span className="key-status-pill active">
-                        <span className="key-status-dot" />
-                        <span>Active</span>
+                        Active
                       </span>
                     )}
                   </td>
