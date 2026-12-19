@@ -19,10 +19,6 @@ const PAGE_LABELS: Record<Page, string> = {
   admin: "Admin Console",
 };
 
-function formatUtcTimestamp(date: Date): string {
-  return `${date.toISOString().slice(0, 19).replace("T", " ")} UTC`;
-}
-
 function formatStatusTimestamp(date: Date): string {
   const datePart = date.toLocaleDateString("en-US", {
     month: "short",
@@ -270,7 +266,6 @@ export function App() {
         <div className="content-navbar">
           <span className="content-navbar-title">{PAGE_LABELS[page]}</span>
           <div className="refresh-group">
-            <span>Last refresh: {formatUtcTimestamp(lastRefresh)}</span>
             <button type="button" className="refresh-btn" onClick={handleRefresh}>
               ↻ Refresh
             </button>
