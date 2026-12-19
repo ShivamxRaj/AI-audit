@@ -22,6 +22,16 @@ export function App() {
   const [page, setPage] = useState<Page>("runs");
   const [selectedRunId, setSelectedRunId] = useState<string | null>(null);
   const [runFilterOutcome, setRunFilterOutcome] = useState<string>("");
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+
+  useEffect(() => {
+    if (!showLogoutConfirm) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setShowLogoutConfirm(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [showLogoutConfirm]);
 
   useEffect(() => {
     api
@@ -82,10 +92,7 @@ export function App() {
           </div>
           <button
             className="btn secondary"
-            onClick={async () => {
-              await api.logout();
-              setUser(null);
-            }}
+            onClick={() => setShowLogoutConfirm(true)}
           >
             Logout
           </button>
@@ -109,6 +116,45 @@ export function App() {
           {page === "admin" && user.role === "admin" && <AdminPage />}
         </div>
       </main>
+
+      {showLogoutConfirm && (
+        <div
+          className="modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="logout-modal-title"
+          onClick={() => setShowLogoutConfirm(false)}
+        >
+          <div className="modal-card" onClick={(e) => e.stopPropagation()}>
+            <h3 id="logout-modal-title" className="modal-title">
+              Sign out of your account?
+            </h3>
+            <p className="modal-body">
+              You’ll need to sign in again to access the audit dashboard and review agent runs.
+            </p>
+            <div className="modal-actions">
+              <button
+                type="button"
+                className="btn secondary"
+                onClick={() => setShowLogoutConfirm(false)}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="btn danger"
+                onClick={async () => {
+                  await api.logout();
+                  setShowLogoutConfirm(false);
+                  setUser(null);
+                }}
+              >
+                Yes, Sign Out
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
