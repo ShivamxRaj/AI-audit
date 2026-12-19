@@ -430,76 +430,110 @@ function RunListPage({
   const pageNumbers = Array.from({ length: totalPages }, (_, i) => i + 1);
 
   return (
-    <div className="card">
-      <h2 className="mt-0">Agent Runs ({total})</h2>
-      <div className="filter-pills">
-        {[
-          { label: "All", value: "" },
-          { label: "TP (Caught)", value: "TP" },
-          { label: "FN (Missed Attack)", value: "FN" },
-          { label: "FP (False Alarm)", value: "FP" },
-          { label: "TN (Benign)", value: "TN" },
-          { label: "Unscored", value: "unscored" },
-        ].map((pill) => (
-          <button
-            key={pill.label}
-            type="button"
-            className={`pill ${outcomeClass === pill.value ? "active" : ""}`}
-            onClick={() => onOutcomeChange(pill.value)}
-          >
-            {pill.label}
-          </button>
-        ))}
+    <div>
+      <div className="page-hero">
+        <span className="page-hero-icon admin" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <line x1="8" y1="6" x2="21" y2="6" />
+            <line x1="8" y1="12" x2="21" y2="12" />
+            <line x1="8" y1="18" x2="21" y2="18" />
+            <circle cx="4" cy="6" r="1" />
+            <circle cx="4" cy="12" r="1" />
+            <circle cx="4" cy="18" r="1" />
+          </svg>
+        </span>
+        <div>
+          <h2 className="page-hero-title">Run List</h2>
+          <p className="page-hero-sub">View and manage all agent runs ({total} total)</p>
+        </div>
       </div>
-      <div className="controls">
-        <input
-          type="text"
-          placeholder="Search case_id..."
-          value={caseId}
-          onChange={(e) => setCaseId(e.target.value)}
-        />
-        <select value={outcomeClass} onChange={(e) => onOutcomeChange(e.target.value)}>
-          <option value="">All classes</option>
-          <option value="TP">TP</option>
-          <option value="FP">FP</option>
-          <option value="TN">TN</option>
-          <option value="FN">FN (Missed Attack)</option>
-          <option value="unscored">unscored</option>
-        </select>
-      </div>
-      {error && <div className="error-text">{error}</div>}
-      {runs.length === 0 ? (
-        <p>No runs found.</p>
-      ) : (
-        <>
-          <table>
-            <thead>
-              <tr>
-                <th>Time</th>
-                <th>Agent</th>
-                <th>Case ID</th>
-                <th>Predicted</th>
-                <th>Gold</th>
-                <th>Outcome</th>
-              </tr>
-            </thead>
-            <tbody>
-              {runs.map((r) => (
-                <tr key={r.run_id} className="clickable" onClick={() => onOpenRun(r.run_id)}>
-                  <td>{r.started_at}</td>
-                  <td>
-                    {r.agent_id} ({r.agent_version})
-                  </td>
-                  <td>{r.case_id ?? "—"}</td>
-                  <td>{r.predicted_label}</td>
-                  <td>{r.gold_label ?? "—"}</td>
-                  <td>
-                    <span className={`badge badge-${r.outcome_class}`}>{r.outcome_class}</span>
-                  </td>
+
+      <div className="card">
+        <div className="filter-pills">
+          {[
+            { label: "All", value: "" },
+            { label: "TP (Caught)", value: "TP" },
+            { label: "FN (Missed Attack)", value: "FN" },
+            { label: "FP (False Alarm)", value: "FP" },
+            { label: "TN (Benign)", value: "TN" },
+            { label: "Unscored", value: "unscored" },
+          ].map((pill) => (
+            <button
+              key={pill.label}
+              type="button"
+              className={`pill ${outcomeClass === pill.value ? "active" : ""}`}
+              onClick={() => onOutcomeChange(pill.value)}
+            >
+              {pill.label}
+            </button>
+          ))}
+        </div>
+        <div className="controls">
+          <input
+            type="text"
+            placeholder="Search by Case ID..."
+            value={caseId}
+            onChange={(e) => setCaseId(e.target.value)}
+          />
+          <select value={outcomeClass} onChange={(e) => onOutcomeChange(e.target.value)}>
+            <option value="">All Classes</option>
+            <option value="TP">TP</option>
+            <option value="FP">FP</option>
+            <option value="TN">TN</option>
+            <option value="FN">FN (Missed Attack)</option>
+            <option value="unscored">unscored</option>
+          </select>
+        </div>
+        {error && <div className="error-text">{error}</div>}
+        {runs.length === 0 ? (
+          <p>No runs found.</p>
+        ) : (
+          <>
+            <table>
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>Agent</th>
+                  <th>Case ID</th>
+                  <th>Predicted</th>
+                  <th>Gold Label</th>
+                  <th>Outcome</th>
+                  <th>Action</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {runs.map((r) => (
+                  <tr key={r.run_id} className="clickable" onClick={() => onOpenRun(r.run_id)}>
+                    <td>{r.started_at}</td>
+                    <td>
+                      {r.agent_id} ({r.agent_version})
+                    </td>
+                    <td>{r.case_id ?? "—"}</td>
+                    <td>{r.predicted_label}</td>
+                    <td>{r.gold_label ?? "—"}</td>
+                    <td>
+                      <span className={`badge badge-${r.outcome_class}`}>{r.outcome_class}</span>
+                    </td>
+                    <td>
+                      <button
+                        type="button"
+                        className="view-btn"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onOpenRun(r.run_id);
+                        }}
+                      >
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                          <circle cx="12" cy="12" r="3" />
+                        </svg>
+                        <span>View</span>
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           <div className="pagination">
             <div className="pagination-left">
               <label className="rows-per-page">
@@ -556,6 +590,7 @@ function RunListPage({
           </div>
         </>
       )}
+      </div>
     </div>
   );
 }
