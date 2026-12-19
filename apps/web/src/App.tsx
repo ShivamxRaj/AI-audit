@@ -1084,34 +1084,67 @@ function AdminPage({ refreshKey }: { refreshKey: number }) {
 
   return (
     <div className="stack-grid">
+      <div className="page-hero">
+        <span className="page-hero-icon admin" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            <circle cx="12" cy="11" r="2.5" />
+          </svg>
+        </span>
+        <div>
+          <h2 className="page-hero-title">Admin Console</h2>
+          <p className="page-hero-sub">Manage users and agent keys</p>
+        </div>
+      </div>
+
       {statusMsg && <div className="card">{statusMsg}</div>}
       <div className="card">
-        <h3 className="mt-0">Create User</h3>
+        <div className="section-head">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+            <circle cx="8.5" cy="7" r="4" />
+            <line x1="20" y1="8" x2="20" y2="14" />
+            <line x1="23" y1="11" x2="17" y2="11" />
+          </svg>
+          <div>
+            <h3 className="section-head-title">Create User</h3>
+          </div>
+        </div>
         <form onSubmit={handleCreateUser} className="controls">
-          <input type="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} required />
-          <input type="text" placeholder="Name" value={name} onChange={(e) => setName(e.target.value)} required />
+          <input type="email" placeholder="Email Address" value={email} onChange={(e) => setEmail(e.target.value)} required />
+          <input type="text" placeholder="Full Name" value={name} onChange={(e) => setName(e.target.value)} required />
           <select value={role} onChange={(e) => setRole(e.target.value as Role)}>
-            <option value="analyst">analyst</option>
-            <option value="manager">manager</option>
-            <option value="admin">admin</option>
+            <option value="analyst">Analyst</option>
+            <option value="manager">Manager</option>
+            <option value="admin">Admin</option>
           </select>
           <input
             type="password"
-            placeholder="Password (min 8)"
+            placeholder="Password (min 8 chars)"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
           />
-          <button type="submit" className="btn">Create User</button>
+          <button type="submit" className="btn">+ Create User</button>
         </form>
       </div>
 
       <div className="card">
-        <h3 className="mt-0">Issue &amp; Revoke Agent Keys</h3>
+        <div className="section-head">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <circle cx="7.5" cy="15.5" r="5.5" />
+            <path d="m21 2-9.6 9.6" />
+            <path d="m15.5 7.5 3 3L22 7l-3-3" />
+          </svg>
+          <div>
+            <h3 className="section-head-title">Issue &amp; Revoke Agent Keys</h3>
+            <p className="section-head-sub">Manage API keys for the AI agent</p>
+          </div>
+        </div>
         <form onSubmit={handleCreateKey} className="controls">
           <input
             type="text"
-            placeholder="Key name (e.g. standin-demo)"
+            placeholder="Key Name (e.g. standin-demo)"
             value={keyName}
             onChange={(e) => setKeyName(e.target.value)}
             required
@@ -1137,11 +1170,34 @@ function AdminPage({ refreshKey }: { refreshKey: number }) {
                 <tr key={k.id}>
                   <td>{k.name}</td>
                   <td><code>{k.prefix}...</code></td>
-                  <td>{k.revoked_at ? `Revoked (${k.revoked_at})` : "Active"}</td>
+                  <td>
+                    {k.revoked_at ? (
+                      <span className="key-status-pill revoked" title={`Revoked at ${k.revoked_at}`}>
+                        <span className="key-status-dot" />
+                        <span>Revoked</span>
+                      </span>
+                    ) : (
+                      <span className="key-status-pill active">
+                        <span className="key-status-dot" />
+                        <span>Active</span>
+                      </span>
+                    )}
+                  </td>
                   <td>
                     {!k.revoked_at && (
-                      <button className="btn danger" onClick={() => handleRevokeKey(k.id)}>
-                        Revoke
+                      <button
+                        type="button"
+                        className="revoke-btn"
+                        onClick={() => handleRevokeKey(k.id)}
+                      >
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <polyline points="3 6 5 6 21 6" />
+                          <path d="M19 6l-1 14H6L5 6" />
+                          <path d="M10 11v6" />
+                          <path d="M14 11v6" />
+                          <path d="M9 6V4h6v2" />
+                        </svg>
+                        <span>Revoke</span>
                       </button>
                     )}
                   </td>

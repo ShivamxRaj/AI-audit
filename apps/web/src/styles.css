@@ -744,6 +744,90 @@ button.view-btn svg {
   height: 14px;
 }
 
+.page-hero-icon.admin {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+  color: #2563eb;
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-bottom: 0.9rem;
+}
+
+.section-head svg {
+  width: 20px;
+  height: 20px;
+  color: #2563eb;
+  flex-shrink: 0;
+}
+
+.section-head-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.section-head-sub {
+  margin: 0.1rem 0 0;
+  font-size: 0.82rem;
+  color: #64748b;
+}
+
+.key-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 9999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.key-status-pill.active {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.key-status-pill.revoked {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.key-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: currentColor;
+}
+
+button.revoke-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: #ffffff;
+  color: #dc2626;
+  border: 1px solid #fca5a5;
+  padding: 0.32rem 0.7rem;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button.revoke-btn:hover {
+  background: #fef2f2;
+  border-color: #ef4444;
+}
+
+button.revoke-btn svg {
+  width: 14px;
+  height: 14px;
+}
+
 .detail-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
