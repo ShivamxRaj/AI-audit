@@ -48,10 +48,23 @@ export function App() {
   const [systemOnline, setSystemOnline] = useState<boolean>(true);
 
   useEffect(() => {
-    api
-      .ready()
-      .then(() => setSystemOnline(true))
-      .catch(() => setSystemOnline(false));
+    let active = true;
+    const checkHealth = () => {
+      api
+        .ready()
+        .then(() => {
+          if (active) setSystemOnline(true);
+        })
+        .catch(() => {
+          if (active) setSystemOnline(false);
+        });
+    };
+    checkHealth();
+    const timer = window.setInterval(checkHealth, 15000);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+    };
   }, [refreshKey]);
 
   const handleRefresh = () => {
