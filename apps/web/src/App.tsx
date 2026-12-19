@@ -780,7 +780,7 @@ function AdminPage() {
             onChange={(e) => setKeyName(e.target.value)}
             required
           />
-          <button type="submit" className="btn">Generate Key</button>
+          <button type="submit" className="btn">Add Key</button>
         </form>
         {createdKey && (
           <pre className="plain-text">Copy once (stored hashed): {createdKey}</pre>
