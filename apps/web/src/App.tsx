@@ -111,7 +111,13 @@ export function App() {
         <div>
           <div className="sidebar-brand">
             {!sidebarCollapsed && (
-              <div>
+              <div className="brand-wrap">
+                <span className="brand-logo" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                    <path d="m9 12 2 2 4-4" />
+                  </svg>
+                </span>
                 <span className="brand-title">AI Agent Audit</span>
               </div>
             )}
@@ -218,30 +224,45 @@ export function App() {
             </div>
           )}
           {sidebarCollapsed ? (
-            <div className="user-avatar" title={`${user.name} (${user.role})`}>
-              {initials}
+            <div className="collapsed-footer-actions">
+              <div className="user-avatar" title={`${user.name} (${user.role})`}>
+                {initials}
+              </div>
+              <button
+                type="button"
+                className="logout-icon-btn"
+                title="Logout"
+                aria-label="Logout"
+                onClick={() => setShowLogoutConfirm(true)}
+              >
+                <svg className="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                  <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                  <polyline points="16 17 21 12 16 7" />
+                  <line x1="21" y1="12" x2="9" y2="12" />
+                </svg>
+              </button>
             </div>
           ) : (
             <div className="user-card">
-              <div className="user-name">{user.name}</div>
-              <div className="user-meta">{user.role}</div>
+              <div className="user-card-info">
+                <div className="user-name">{user.name}</div>
+                <div className="user-meta">{user.role}</div>
+              </div>
+              <button
+                type="button"
+                className="logout-icon-btn"
+                title="Logout"
+                aria-label="Logout"
+                onClick={() => setShowLogoutConfirm(true)}
+              >
+                <svg className="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                  <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                  <polyline points="16 17 21 12 16 7" />
+                  <line x1="21" y1="12" x2="9" y2="12" />
+                </svg>
+              </button>
             </div>
           )}
-          <button
-            className="btn secondary"
-            title="Logout"
-            onClick={() => setShowLogoutConfirm(true)}
-          >
-            {sidebarCollapsed ? (
-              <svg className="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-                <polyline points="16 17 21 12 16 7" />
-                <line x1="21" y1="12" x2="9" y2="12" />
-              </svg>
-            ) : (
-              "Logout"
-            )}
-          </button>
         </div>
       </aside>
 

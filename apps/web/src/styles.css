@@ -219,10 +219,68 @@ button.sidebar-toggle:hover {
   gap: 0.65rem;
 }
 
+.brand-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-width: 0;
+}
+
+.brand-logo {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  background: linear-gradient(135deg, #2563eb, #0ea5e9);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.brand-logo svg {
+  width: 17px;
+  height: 17px;
+}
+
 .user-card {
   background: #1e293b;
   padding: 0.65rem 0.75rem;
   border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.user-card-info {
+  min-width: 0;
+}
+
+button.logout-icon-btn {
+  background: transparent;
+  color: #94a3b8;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+}
+
+button.logout-icon-btn:hover {
+  background: #334155;
+  color: #fca5a5;
+}
+
+.collapsed-footer-actions {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
 }
 
 .user-name {
