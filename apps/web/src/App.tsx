@@ -35,6 +35,7 @@ export function App() {
   const [selectedRunId, setSelectedRunId] = useState<string | null>(null);
   const [runFilterOutcome, setRunFilterOutcome] = useState<string>("");
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
   const [lastRefresh, setLastRefresh] = useState<Date>(() => new Date());
 
@@ -78,42 +79,117 @@ export function App() {
     setPage("runs");
   };
 
+  const initials = user.name
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0].toUpperCase())
+    .join("");
+
   return (
     <div className="app-shell">
-      <aside className="sidebar">
+      <aside className={`sidebar ${sidebarCollapsed ? "collapsed" : ""}`}>
         <div>
           <div className="sidebar-brand">
-            <span className="brand-title">AI Agent Audit</span>
-            <span className="brand-sub">Accuracy &amp; SOC Scorecard (v1)</span>
+            {!sidebarCollapsed && (
+              <div>
+                <span className="brand-title">AI Agent Audit</span>
+                <span className="brand-sub">Accuracy &amp; SOC Scorecard (v1)</span>
+              </div>
+            )}
+            <button
+              type="button"
+              className="sidebar-toggle"
+              aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+              title={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+              onClick={() => setSidebarCollapsed((c) => !c)}
+            >
+              <svg className="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="2" />
+                <line x1="9" y1="3" x2="9" y2="21" />
+              </svg>
+            </button>
           </div>
           <nav className="sidebar-nav">
-            <button className={page === "runs" ? "active" : ""} onClick={() => setPage("runs")}>
-              Run List
+            <button
+              className={page === "runs" ? "active" : ""}
+              title="Run List"
+              onClick={() => setPage("runs")}
+            >
+              <svg className="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <line x1="8" y1="6" x2="21" y2="6" />
+                <line x1="8" y1="12" x2="21" y2="12" />
+                <line x1="8" y1="18" x2="21" y2="18" />
+                <circle cx="4" cy="6" r="1" />
+                <circle cx="4" cy="12" r="1" />
+                <circle cx="4" cy="18" r="1" />
+              </svg>
+              {!sidebarCollapsed && <span>Run List</span>}
             </button>
-            <button className={page === "metrics" ? "active" : ""} onClick={() => setPage("metrics")}>
-              Metrics
+            <button
+              className={page === "metrics" ? "active" : ""}
+              title="Metrics"
+              onClick={() => setPage("metrics")}
+            >
+              <svg className="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <line x1="18" y1="20" x2="18" y2="10" />
+                <line x1="12" y1="20" x2="12" y2="4" />
+                <line x1="6" y1="20" x2="6" y2="14" />
+              </svg>
+              {!sidebarCollapsed && <span>Metrics</span>}
             </button>
-            <button className={page === "missed" ? "active" : ""} onClick={() => setPage("missed")}>
-              Missed Attacks
+            <button
+              className={page === "missed" ? "active" : ""}
+              title="Missed Attacks"
+              onClick={() => setPage("missed")}
+            >
+              <svg className="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+                <line x1="12" y1="9" x2="12" y2="13" />
+                <line x1="12" y1="17" x2="12.01" y2="17" />
+              </svg>
+              {!sidebarCollapsed && <span>Missed Attacks</span>}
             </button>
             {user.role === "admin" && (
-              <button className={page === "admin" ? "active" : ""} onClick={() => setPage("admin")}>
-                Admin
+              <button
+                className={page === "admin" ? "active" : ""}
+                title="Admin"
+                onClick={() => setPage("admin")}
+              >
+                <svg className="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                </svg>
+                {!sidebarCollapsed && <span>Admin</span>}
               </button>
             )}
           </nav>
         </div>
 
         <div className="sidebar-footer">
-          <div className="user-card">
-            <div className="user-name">{user.name}</div>
-            <div className="user-meta">{user.role}</div>
-          </div>
+          {sidebarCollapsed ? (
+            <div className="user-avatar" title={`${user.name} (${user.role})`}>
+              {initials}
+            </div>
+          ) : (
+            <div className="user-card">
+              <div className="user-name">{user.name}</div>
+              <div className="user-meta">{user.role}</div>
+            </div>
+          )}
           <button
             className="btn secondary"
+            title="Logout"
             onClick={() => setShowLogoutConfirm(true)}
           >
-            Logout
+            {sidebarCollapsed ? (
+              <svg className="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                <polyline points="16 17 21 12 16 7" />
+                <line x1="21" y1="12" x2="9" y2="12" />
+              </svg>
+            ) : (
+              "Logout"
+            )}
           </button>
         </div>
       </aside>

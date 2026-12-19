@@ -22,6 +22,7 @@ body {
   top: 0;
   height: 100vh;
   overflow-y: auto;
+  overflow-x: hidden;
   width: 240px;
   flex-shrink: 0;
   background: #0f172a;
@@ -31,12 +32,87 @@ body {
   justify-content: space-between;
   padding: 1.25rem 1rem;
   border-right: 1px solid #1e293b;
+  transition: width 0.18s ease, padding 0.18s ease;
+}
+
+.sidebar.collapsed {
+  width: 68px;
+  padding: 1.25rem 0.65rem;
 }
 
 .sidebar-brand {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
   padding-bottom: 1rem;
   border-bottom: 1px solid #1e293b;
   margin-bottom: 1rem;
+}
+
+.sidebar.collapsed .sidebar-brand {
+  justify-content: center;
+}
+
+button.sidebar-toggle {
+  background: #1e293b;
+  color: #cbd5e1;
+  border: 1px solid #334155;
+  border-radius: 6px;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+}
+
+button.sidebar-toggle:hover {
+  background: #334155;
+  color: #ffffff;
+}
+
+.sidebar-nav button {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  text-align: left;
+  background: transparent;
+  color: #cbd5e1;
+  border: 1px solid transparent;
+  padding: 0.55rem 0.8rem;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.88rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.sidebar.collapsed .sidebar-nav button {
+  justify-content: center;
+  padding: 0.55rem 0;
+}
+
+.nav-icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.user-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 9999px;
+  background: #2563eb;
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto;
 }
 
 .brand-title {
@@ -56,18 +132,6 @@ body {
 .sidebar-nav {
   display: grid;
   gap: 0.35rem;
-}
-
-.sidebar-nav button {
-  text-align: left;
-  background: transparent;
-  color: #cbd5e1;
-  border: 1px solid transparent;
-  padding: 0.55rem 0.8rem;
-  border-radius: 6px;
-  cursor: pointer;
-  font-size: 0.88rem;
-  font-weight: 500;
 }
 
 .sidebar-nav button:hover {
