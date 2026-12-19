@@ -469,14 +469,6 @@ function RunListPage({
             value={caseId}
             onChange={(e) => setCaseId(e.target.value)}
           />
-          <select value={outcomeClass} onChange={(e) => onOutcomeChange(e.target.value)}>
-            <option value="">All Classes</option>
-            <option value="TP">TP</option>
-            <option value="FP">FP</option>
-            <option value="TN">TN</option>
-            <option value="FN">FN (Missed Attack)</option>
-            <option value="unscored">unscored</option>
-          </select>
         </div>
         {error && <div className="error-text">{error}</div>}
         {runs.length === 0 ? (
