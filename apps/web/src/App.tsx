@@ -877,6 +877,8 @@ function MissedAttacksPage({
 }) {
   const [items, setItems] = useState<MissedAttack[]>([]);
   const [total, setTotal] = useState(0);
+  const [familyFilter, setFamilyFilter] = useState("");
+  const [caseSearch, setCaseSearch] = useState("");
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -889,38 +891,134 @@ function MissedAttacksPage({
       .catch((err) => setError(err instanceof Error ? err.message : "Failed to load missed attacks"));
   }, [refreshKey]);
 
+  const families = Array.from(
+    new Set(items.map((item) => item.attack_family).filter((f): f is string => Boolean(f)))
+  ).sort();
+
+  const filtered = items.filter((item) => {
+    if (familyFilter && item.attack_family !== familyFilter) return false;
+    if (caseSearch && !item.case_id.toLowerCase().includes(caseSearch.toLowerCase())) return false;
+    return true;
+  });
+
   return (
-    <div className="card">
-      <h2 className="mt-0">Missed Attacks — False Negatives ({total})</h2>
-      {error && <div className="error-text">{error}</div>}
-      {items.length === 0 ? (
-        <p>no missed attacks in this set</p>
-      ) : (
-        <table>
-          <thead>
-            <tr>
-              <th>Time</th>
-              <th>Case ID</th>
-              <th>Title</th>
-              <th>Family</th>
-              <th>Predicted</th>
-              <th>Gold</th>
-            </tr>
-          </thead>
-          <tbody>
-            {items.map((item) => (
-              <tr key={item.run_id} className="clickable" onClick={() => onOpenRun(item.run_id)}>
-                <td>{item.started_at}</td>
-                <td>{item.case_id}</td>
-                <td>{item.title}</td>
-                <td>{item.attack_family ?? "—"}</td>
-                <td>{item.predicted_label}</td>
-                <td>{item.gold_label}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+    <div>
+      <div className="page-hero">
+        <span className="page-hero-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+            <line x1="12" y1="9" x2="12" y2="13" />
+            <line x1="12" y1="17" x2="12.01" y2="17" />
+          </svg>
+        </span>
+        <div>
+          <h2 className="page-hero-title">Missed Attacks</h2>
+          <p className="page-hero-sub">
+            These are actual attacks that were not detected by the AI agent.
+          </p>
+        </div>
+      </div>
+
+      {families.length > 0 && (
+        <div className="filter-pills">
+          <button
+            type="button"
+            className={`pill ${familyFilter === "" ? "active" : ""}`}
+            onClick={() => setFamilyFilter("")}
+          >
+            All
+          </button>
+          {families.map((fam) => (
+            <button
+              key={fam}
+              type="button"
+              className={`pill ${familyFilter === fam ? "active" : ""}`}
+              onClick={() => setFamilyFilter(fam)}
+            >
+              {fam.replace(/_/g, " ")}
+            </button>
+          ))}
+        </div>
       )}
+
+      <div className="card">
+        <div className="table-toolbar">
+          <span className="table-toolbar-title">
+            {filtered.length} Missed Attack{filtered.length === 1 ? "" : "s"} Found
+            {filtered.length !== total ? ` (of ${total})` : ""}
+          </span>
+          <input
+            type="text"
+            placeholder="Search by Case ID..."
+            value={caseSearch}
+            onChange={(e) => setCaseSearch(e.target.value)}
+          />
+        </div>
+
+        {error && <div className="error-text">{error}</div>}
+        {items.length === 0 ? (
+          <p>no missed attacks in this set</p>
+        ) : filtered.length === 0 ? (
+          <p>No missed attacks match your current filter.</p>
+        ) : (
+          <>
+            <table>
+              <thead>
+                <tr>
+                  <th>Status</th>
+                  <th>Time</th>
+                  <th>Case ID</th>
+                  <th>Title</th>
+                  <th>Family</th>
+                  <th>Predicted</th>
+                  <th>Gold Label</th>
+                  <th>Details</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filtered.map((item) => (
+                  <tr key={item.run_id} className="clickable" onClick={() => onOpenRun(item.run_id)}>
+                    <td>
+                      <span className="badge badge-FN">Missed</span>
+                    </td>
+                    <td>{item.started_at}</td>
+                    <td>{item.case_id}</td>
+                    <td>{item.title}</td>
+                    <td>{item.attack_family ?? "—"}</td>
+                    <td>
+                      <span className="pill-muted">{item.predicted_label}</span>
+                    </td>
+                    <td>
+                      <span className="badge badge-FN">{item.gold_label}</span>
+                    </td>
+                    <td>
+                      <button
+                        type="button"
+                        className="view-btn"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onOpenRun(item.run_id);
+                        }}
+                      >
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                          <circle cx="12" cy="12" r="3" />
+                        </svg>
+                        <span>View</span>
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <div className="pagination">
+              <span>
+                Showing 1-{filtered.length} of {filtered.length} results
+              </span>
+            </div>
+          </>
+        )}
+      </div>
     </div>
   );
 }
