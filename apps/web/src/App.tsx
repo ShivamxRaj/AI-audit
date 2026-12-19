@@ -444,7 +444,6 @@ function RunListPage({
         </span>
         <div>
           <h2 className="page-hero-title">Run List</h2>
-          <p className="page-hero-sub">View and manage all agent runs ({total} total)</p>
         </div>
       </div>
 
@@ -788,10 +787,6 @@ function MetricsPage({
         </span>
         <div>
           <h2 className="page-hero-title">Metrics &amp; Scorecard</h2>
-          <p className="page-hero-sub">
-            Agent: {m.agent_id} ({m.agent_version}) · Dataset: {m.dataset_id} ({m.dataset_version}) ·
-            Generated: {m.generated_at}
-          </p>
         </div>
       </div>
 
@@ -1029,9 +1024,6 @@ function MissedAttacksPage({
         </span>
         <div>
           <h2 className="page-hero-title">Missed Attacks</h2>
-          <p className="page-hero-sub">
-            These are actual attacks that were not detected by the AI agent.
-          </p>
         </div>
       </div>
 
@@ -1209,7 +1201,6 @@ function AdminPage({ refreshKey }: { refreshKey: number }) {
         </span>
         <div>
           <h2 className="page-hero-title">Admin Console</h2>
-          <p className="page-hero-sub">Manage users and agent keys</p>
         </div>
       </div>
 
