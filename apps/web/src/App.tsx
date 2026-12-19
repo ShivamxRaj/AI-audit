@@ -359,7 +359,7 @@ function RunListPage({
                 disabled={offset === 0}
                 onClick={() => setOffset(Math.max(0, offset - limit))}
               >
-                ← Prev
+                Prev
               </button>
               <button
                 type="button"
@@ -367,7 +367,7 @@ function RunListPage({
                 disabled={offset + limit >= total}
                 onClick={() => setOffset(offset + limit)}
               >
-                Next →
+                Next
               </button>
             </div>
           </div>
@@ -417,7 +417,7 @@ function RunDetailPage({
   return (
     <div>
       <button className="btn secondary mb-1" onClick={onBack}>
-        ← Back to Run List
+        Back to Run List
       </button>
 
       <div className="card">
@@ -782,7 +782,7 @@ function AdminPage({ refreshKey }: { refreshKey: number }) {
     setStatusMsg(null);
     try {
       const res = await api.createAgentKey(keyName);
-      setCreatedKey(`${res.prefix}... -> ${res.key}`);
+      setCreatedKey(`${res.prefix}... : ${res.key}`);
       setKeyName("");
       loadKeys();
     } catch (err) {
