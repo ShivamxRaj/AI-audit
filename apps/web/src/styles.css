@@ -42,7 +42,7 @@ body {
 
 .sidebar-brand {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
   padding-bottom: 1rem;

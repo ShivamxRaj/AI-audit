@@ -94,7 +94,6 @@ export function App() {
             {!sidebarCollapsed && (
               <div>
                 <span className="brand-title">AI Agent Audit</span>
-                <span className="brand-sub">Accuracy &amp; SOC Scorecard (v1)</span>
               </div>
             )}
             <button
