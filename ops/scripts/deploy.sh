@@ -20,7 +20,7 @@ source "$ENV_FILE"
 set +a
 
 TIMESTAMP="$(date -u +%Y%m%dT%H%M%SZ)"
-if docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" ps --status running db >/dev/null 2>&1; then
+if [[ -n "$(docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" ps --status running -q db 2>/dev/null)" ]]; then
   echo "1. Taking Postgres backup..."
   docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" exec -T db \
     pg_dump -U "${POSTGRES_USER:-audit}" "${POSTGRES_DB:-audit_v1}" > "$BACKUP_DIR/db-${TIMESTAMP}.sql"
