@@ -382,59 +382,16 @@ function LoginPage({ onLogin }: { onLogin: (user: User) => void }) {
           <span className="login-brand-name">AI Agent Audit</span>
         </div>
 
-        <div className="login-hero">
-          <h1>Measure whether you can trust your AI security agent.</h1>
-          <p className="login-hero-copy">
-            An independent scorecard and audit trail that compares agent verdicts against
-            labelled ground truth and highlights every missed attack.
-          </p>
-          <ul className="login-features">
-            <li className="login-feature-item">
-              <span className="login-feature-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
-                  <line x1="12" y1="9" x2="12" y2="13" />
-                  <line x1="12" y1="17" x2="12.01" y2="17" />
-                </svg>
-              </span>
-              <div>
-                <div className="login-feature-title">Track Missed Attacks (FN)</div>
-                <div className="login-feature-desc">Recall-first scoring so silent misses never hide behind inflated accuracy.</div>
-              </div>
-            </li>
-            <li className="login-feature-item">
-              <span className="login-feature-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <line x1="8" y1="6" x2="21" y2="6" />
-                  <line x1="8" y1="12" x2="21" y2="12" />
-                  <line x1="8" y1="18" x2="21" y2="18" />
-                  <circle cx="4" cy="6" r="1" />
-                  <circle cx="4" cy="12" r="1" />
-                  <circle cx="4" cy="18" r="1" />
-                </svg>
-              </span>
-              <div>
-                <div className="login-feature-title">Inspect Every Decision</div>
-                <div className="login-feature-desc">Ordered step traces, plain-text alert payloads, and cited evidence.</div>
-              </div>
-            </li>
-            <li className="login-feature-item">
-              <span className="login-feature-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                  <path d="m9 12 2 2 4-4" />
-                </svg>
-              </span>
-              <div>
-                <div className="login-feature-title">Human-in-the-Loop Review</div>
-                <div className="login-feature-desc">Role-enforced access with analyst feedback preserved separately from gold labels.</div>
-              </div>
-            </li>
-          </ul>
+        <div className="login-illustration-wrap">
+          <img
+            src="/login-hero.png"
+            alt="Team auditing AI security agent access"
+            className="login-illustration"
+          />
         </div>
 
         <div className="login-brand-foot">
-          Internal demo dashboard · Role-based access control enabled
+          Independent scorecard &amp; audit trail for AI security agents.
         </div>
       </section>
 

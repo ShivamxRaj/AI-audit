@@ -524,94 +524,58 @@ pre.plain-text {
 }
 
 .login-brand-panel {
-  background: #0f172a;
-  color: #f8fafc;
-  padding: 3rem 3.5rem;
+  background: #5cbaff;
+  color: #ffffff;
+  padding: 2.5rem 3rem;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  border-right: 1px solid #1e293b;
+  align-items: center;
+  text-align: center;
 }
 
 .login-brand-head {
+  width: 100%;
   display: flex;
   align-items: center;
   gap: 0.7rem;
 }
 
+.login-brand-head .brand-logo {
+  background: #ffffff;
+  color: #2563eb;
+}
+
 .login-brand-name {
-  font-size: 1.15rem;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-}
-
-.login-hero {
-  max-width: 440px;
-}
-
-.login-hero h1 {
-  margin: 0 0 1rem;
-  font-size: 2rem;
+  font-size: 1.18rem;
   font-weight: 800;
-  line-height: 1.2;
-  letter-spacing: -0.02em;
-  color: #f8fafc;
+  letter-spacing: -0.01em;
+  color: #ffffff;
 }
 
-.login-hero-copy {
-  margin: 0 0 2rem;
-  font-size: 0.95rem;
-  line-height: 1.6;
-  color: #94a3b8;
-}
-
-.login-features {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: grid;
-  gap: 1.1rem;
-}
-
-.login-feature-item {
+.login-illustration-wrap {
+  flex: 1;
   display: flex;
-  align-items: flex-start;
-  gap: 0.75rem;
-}
-
-.login-feature-icon {
-  width: 28px;
-  height: 28px;
-  border-radius: 7px;
-  background: #1e293b;
-  color: #60a5fa;
-  display: inline-flex;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
-  margin-top: 0.1rem;
+  width: 100%;
+  padding: 1rem 0;
 }
 
-.login-feature-icon svg {
-  width: 15px;
-  height: 15px;
-}
-
-.login-feature-title {
-  font-size: 0.9rem;
-  font-weight: 600;
-  color: #f1f5f9;
-}
-
-.login-feature-desc {
-  font-size: 0.82rem;
-  color: #94a3b8;
-  margin-top: 0.15rem;
+.login-illustration {
+  max-width: 100%;
+  max-height: 520px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  display: block;
 }
 
 .login-brand-foot {
-  font-size: 0.8rem;
-  color: #64748b;
+  width: 100%;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.92);
 }
 
 .login-form-panel {
