@@ -10,7 +10,11 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from apps.standin.standin import build_run_payload  # noqa: E402
+from apps.standin.standin import (  # noqa: E402
+    build_deepseek_request_messages,
+    build_deepseek_run_payload,
+    build_run_payload,
+)
 from apps.api.app.schemas import RunIngestRequest  # noqa: E402
 
 FIXTURE_CASES = REPO_ROOT / "ops" / "seed" / "fixture-20.json"
@@ -40,3 +44,62 @@ def test_standin_generates_valid_schema_and_injects_missed_attacks() -> None:
             fn_count += 1
 
     assert fn_count >= 1
+
+
+def test_deepseek_keeps_untrusted_alert_out_of_system_prompt() -> None:
+    cases = json.loads(FIXTURE_CASES.read_text(encoding="utf-8"))
+    xss_case = cases[1]  # Contains SQLi/XSS text
+    msgs = build_deepseek_request_messages(xss_case)
+    assert msgs[0]["role"] == "system"
+    assert msgs[1]["role"] == "user"
+    assert "<script>" not in msgs[0]["content"]
+    assert xss_case["case_id"] in msgs[1]["content"]
+
+
+def test_deepseek_payload_parses_json_and_handles_timeout() -> None:
+    import httpx
+
+    cases = json.loads(FIXTURE_CASES.read_text(encoding="utf-8"))
+    case = cases[0]
+
+    def ok_handler(_req: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            200,
+            json={
+                "choices": [
+                    {
+                        "message": {
+                            "content": json.dumps(
+                                {
+                                    "predicted_label": "attack",
+                                    "confidence": 0.91,
+                                    "steps": [
+                                        {"seq": 1, "type": "inspect", "name": "flag_check", "detail": "High SYN burst"}
+                                    ],
+                                    "evidence": [
+                                        {"claim": "42 failed SSH attempts", "source_ref": "input.body"}
+                                    ],
+                                }
+                            )
+                        }
+                    }
+                ]
+            },
+        )
+
+    ok_client = httpx.Client(transport=httpx.MockTransport(ok_handler))
+    ok_payload = build_deepseek_run_payload(case, "sk-test", http_client=ok_client)
+    validated = RunIngestRequest(**ok_payload)
+    assert validated.agent_id == "deepseek"
+    assert validated.status == "ok"
+    assert validated.predicted_label == "attack"
+    assert validated.confidence == 0.91
+
+    def timeout_handler(_req: httpx.Request) -> httpx.Response:
+        raise httpx.ReadTimeout("timed out")
+
+    to_client = httpx.Client(transport=httpx.MockTransport(timeout_handler))
+    to_payload = build_deepseek_run_payload(case, "sk-test", http_client=to_client)
+    validated_to = RunIngestRequest(**to_payload)
+    assert validated_to.status == "timeout"
+    assert validated_to.predicted_label == "unknown"
