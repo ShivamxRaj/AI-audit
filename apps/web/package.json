@@ -9,6 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fontsource/nunito": "^6.0.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },

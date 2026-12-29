@@ -73,14 +73,100 @@ export interface MissedAttack {
   outcome_class: "FN";
 }
 
+export interface DatasetItem {
+  id: string;
+  name: string;
+  dataset_version: string;
+  is_default: boolean;
+  case_count: number;
+  created_at: string;
+}
+
+export interface AIProviderItem {
+  id: string;
+  name: string;
+  provider: "deepseek" | "openai" | "custom_https";
+  model: string;
+  endpoint_url: string;
+  key_prefix: string;
+  created_at: string;
+}
+
+export interface JobEstimate {
+  dataset_id: string;
+  dataset_name: string;
+  case_count: number;
+  provider_count: number;
+  estimated_calls: number;
+  within_limit: boolean;
+}
+
+export interface TestJobItem {
+  id: string;
+  dataset_id: string;
+  provider_ids: string[];
+  status: "queued" | "running" | "completed" | "failed";
+  total_calls: number;
+  completed_calls: number;
+  failed_calls: number;
+  error_message: string | null;
+  created_at: string;
+}
+
+export interface CompareResult {
+  dataset_id: string;
+  shared_cases: number;
+  agent_a: {
+    id: string;
+    metrics: {
+      tp: number;
+      fp: number;
+      tn: number;
+      fn: number;
+      unscored: number;
+      n_scored: number;
+      n_total: number;
+      recall: number | null;
+      precision: number | null;
+      accuracy: number | null;
+    };
+  };
+  agent_b: {
+    id: string;
+    metrics: {
+      tp: number;
+      fp: number;
+      tn: number;
+      fn: number;
+      unscored: number;
+      n_scored: number;
+      n_total: number;
+      recall: number | null;
+      precision: number | null;
+      accuracy: number | null;
+    };
+  };
+  disagreements: Array<{
+    case_id: string;
+    title: string;
+    gold_label: string;
+    agent_a_prediction: string;
+    agent_a_outcome: OutcomeClass;
+    agent_b_prediction: string;
+    agent_b_outcome: OutcomeClass;
+  }>;
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const isFormData = init?.body instanceof FormData;
+  const headers: Record<string, string> = isFormData ? {} : { "Content-Type": "application/json" };
   const res = await fetch(path, {
     credentials: "include",
-    headers: {
-      "Content-Type": "application/json",
-      ...(init?.headers ?? {}),
-    },
     ...init,
+    headers: {
+      ...headers,
+      ...((init?.headers as Record<string, string> | undefined) ?? {}),
+    },
   });
   if (!res.ok) {
     const body = await res.json().catch(() => ({ detail: res.statusText }));
@@ -96,6 +182,22 @@ export const api = {
     request<User>("/api/v1/auth/login", {
       method: "POST",
       body: JSON.stringify({ email, password }),
+    }),
+  signup: (payload: { enterprise_name: string; name: string; email: string; password: string }) =>
+    request<{
+      enterprise_id: string;
+      user_id: string;
+      email: string;
+      email_verified: boolean;
+      verification_token_dev_only: string;
+    }>("/api/v1/auth/signup", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  verifyEmail: (token: string) =>
+    request<{ verified: boolean; email: string }>("/api/v1/auth/verify-email", {
+      method: "POST",
+      body: JSON.stringify({ token }),
     }),
   logout: () => request<{ status: string }>("/api/v1/auth/logout", { method: "POST" }),
   listRuns: (params: { outcome_class?: string; case_id?: string; limit?: number; offset?: number }) => {
@@ -138,4 +240,49 @@ export const api = {
     request<{ id: string; revoked: boolean }>(`/api/v1/admin/agent-keys/${encodeURIComponent(id)}/revoke`, {
       method: "POST",
     }),
+  listDatasets: () => request<{ items: DatasetItem[] }>("/api/v1/datasets"),
+  uploadDataset: (name: string, file: File) => {
+    const form = new FormData();
+    form.append("name", name);
+    form.append("file", file);
+    return request<{ id: string; name: string; case_count: number; dataset_version: string }>(
+      "/api/v1/datasets/upload",
+      { method: "POST", body: form },
+    );
+  },
+  deleteDataset: (id: string) =>
+    request<{ deleted: boolean; id: string }>(`/api/v1/datasets/${encodeURIComponent(id)}`, {
+      method: "DELETE",
+    }),
+  listAIProviders: () => request<{ items: AIProviderItem[] }>("/api/v1/ai-providers"),
+  createAIProvider: (payload: {
+    name: string;
+    provider: "deepseek" | "openai" | "custom_https";
+    model: string;
+    endpoint_url: string;
+    api_key: string;
+  }) =>
+    request<AIProviderItem>("/api/v1/ai-providers", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  deleteAIProvider: (id: string) =>
+    request<{ deleted: boolean; id: string }>(`/api/v1/ai-providers/${encodeURIComponent(id)}`, {
+      method: "DELETE",
+    }),
+  estimateJob: (dataset_id: string, provider_ids: string[]) =>
+    request<JobEstimate>("/api/v1/jobs/estimate", {
+      method: "POST",
+      body: JSON.stringify({ dataset_id, provider_ids }),
+    }),
+  createJob: (dataset_id: string, provider_ids: string[]) =>
+    request<{ id: string; status: string; dataset_id: string; estimated_calls: number }>("/api/v1/jobs", {
+      method: "POST",
+      body: JSON.stringify({ dataset_id, provider_ids }),
+    }),
+  listJobs: () => request<{ items: TestJobItem[] }>("/api/v1/jobs"),
+  compareAgents: (dataset_id: string, agent_a: string, agent_b: string) => {
+    const q = new URLSearchParams({ dataset_id, agent_a, agent_b });
+    return request<CompareResult>(`/api/v1/compare?${q.toString()}`);
+  },
 };

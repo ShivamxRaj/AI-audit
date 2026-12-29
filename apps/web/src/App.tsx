@@ -8,14 +8,37 @@ import {
   RunSummary,
   User,
 } from "./api";
+import { LandingPage } from "./LandingPage";
+import { BrandLogo } from "./BrandLogo";
+import { NotFoundPage } from "./NotFoundPage";
+import {
+  AIProvidersPage,
+  ComparePage,
+  DatasetsPage,
+  RunTestPage,
+  SignupPage,
+} from "./V2Pages";
 
-type Page = "runs" | "detail" | "metrics" | "missed" | "admin";
+type Page =
+  | "runs"
+  | "detail"
+  | "metrics"
+  | "missed"
+  | "datasets"
+  | "providers"
+  | "run-test"
+  | "compare"
+  | "admin";
 
 const PAGE_LABELS: Record<Page, string> = {
   runs: "Run List",
   detail: "Run Detail",
   metrics: "Metrics & Scorecard",
   missed: "Missed Attacks",
+  datasets: "Datasets",
+  providers: "AI Providers",
+  "run-test": "Run Test",
+  compare: "Compare AIs",
   admin: "Admin Console",
 };
 
@@ -43,7 +66,29 @@ export function App() {
   const [runFilterOutcome, setRunFilterOutcome] = useState<string>("");
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [authView, setAuthView] = useState<"landing" | "login" | "signup">("landing");
+  const [selectedDatasetId, setSelectedDatasetId] = useState<string>("");
   const [refreshKey, setRefreshKey] = useState(0);
+  const [isNotFound, setIsNotFound] = useState<boolean>(() => {
+    const p = window.location.pathname;
+    return p !== "/" && p !== "/index.html";
+  });
+
+  useEffect(() => {
+    const onPopState = () => {
+      const p = window.location.pathname;
+      setIsNotFound(p !== "/" && p !== "/index.html");
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
+
+  const handleGoHome = () => {
+    window.history.pushState({}, "", "/");
+    setIsNotFound(false);
+    setAuthView("landing");
+    setPage("runs");
+  };
   const [lastRefresh, setLastRefresh] = useState<Date>(() => new Date());
   const [systemOnline, setSystemOnline] = useState<boolean>(true);
 
@@ -89,12 +134,37 @@ export function App() {
       .finally(() => setAuthChecked(true));
   }, []);
 
+  if (isNotFound) {
+    return <NotFoundPage onGoHome={handleGoHome} />;
+  }
+
   if (!authChecked) {
     return <div className="container">Loading...</div>;
   }
 
   if (!user) {
-    return <LoginPage onLogin={(u) => setUser(u)} />;
+    if (authView === "landing") {
+      return (
+        <LandingPage
+          onSignIn={() => setAuthView("login")}
+          onSignUp={() => setAuthView("signup")}
+        />
+      );
+    }
+    if (authView === "signup") {
+      return (
+        <SignupPage
+          onBack={() => setAuthView("landing")}
+          onGoLogin={() => setAuthView("login")}
+        />
+      );
+    }
+    return (
+      <LoginPage
+        onLogin={(u) => setUser(u)}
+        onBack={() => setAuthView("landing")}
+      />
+    );
   }
 
   const openRun = (runId: string) => {
@@ -119,17 +189,7 @@ export function App() {
       <aside className={`sidebar ${sidebarCollapsed ? "collapsed" : ""}`}>
         <div>
           <div className="sidebar-brand">
-            {!sidebarCollapsed && (
-              <div className="brand-wrap">
-                <span className="brand-logo" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                    <path d="m9 12 2 2 4-4" />
-                  </svg>
-                </span>
-                <span className="brand-title">AI Agent Audit</span>
-              </div>
-            )}
+            {!sidebarCollapsed && <BrandLogo variant="dark" />}
             <button
               type="button"
               className="sidebar-toggle"
@@ -182,6 +242,52 @@ export function App() {
                 <line x1="12" y1="17" x2="12.01" y2="17" />
               </svg>
               {!sidebarCollapsed && <span>Missed Attacks</span>}
+            </button>
+            <button
+              className={page === "datasets" ? "active" : ""}
+              title="Datasets"
+              onClick={() => setPage("datasets")}
+            >
+              <svg className="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <ellipse cx="12" cy="5" rx="9" ry="3" />
+                <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3" />
+                <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" />
+              </svg>
+              {!sidebarCollapsed && <span>Datasets</span>}
+            </button>
+            <button
+              className={page === "providers" ? "active" : ""}
+              title="AI Providers"
+              onClick={() => setPage("providers")}
+            >
+              <svg className="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <rect x="3" y="11" width="18" height="10" rx="2" />
+                <circle cx="12" cy="5" r="2" />
+                <path d="M12 7v4" />
+              </svg>
+              {!sidebarCollapsed && <span>AI Providers</span>}
+            </button>
+            <button
+              className={page === "run-test" ? "active" : ""}
+              title="Run Test"
+              onClick={() => setPage("run-test")}
+            >
+              <svg className="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <polygon points="5 3 19 12 5 21 5 3" />
+              </svg>
+              {!sidebarCollapsed && <span>Run Test</span>}
+            </button>
+            <button
+              className={page === "compare" ? "active" : ""}
+              title="Compare AIs"
+              onClick={() => setPage("compare")}
+            >
+              <svg className="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <path d="M18 20V10" />
+                <path d="M12 20V4" />
+                <path d="M6 20v-6" />
+              </svg>
+              {!sidebarCollapsed && <span>Compare AIs</span>}
             </button>
             {user.role === "admin" && (
               <button
@@ -277,7 +383,7 @@ export function App() {
 
       <main className="main-content">
         <div className="content-navbar">
-          <span className="content-navbar-title">{PAGE_LABELS[page]}</span>
+          <span className="content-navbar-title">{page === "runs" ? "" : PAGE_LABELS[page]}</span>
           <div className="refresh-group">
             <button type="button" className="refresh-btn" onClick={handleRefresh}>
               ↻ Refresh
@@ -302,6 +408,21 @@ export function App() {
           )}
           {page === "metrics" && <MetricsPage onDrillDown={openFilteredRuns} refreshKey={refreshKey} />}
           {page === "missed" && <MissedAttacksPage onOpenRun={openRun} refreshKey={refreshKey} />}
+          {page === "datasets" && (
+            <DatasetsPage
+              user={user}
+              refreshKey={refreshKey}
+              onUseDataset={(dsId) => {
+                setSelectedDatasetId(dsId);
+                setPage("run-test");
+              }}
+            />
+          )}
+          {page === "providers" && <AIProvidersPage user={user} refreshKey={refreshKey} />}
+          {page === "run-test" && (
+            <RunTestPage initialDatasetId={selectedDatasetId} refreshKey={refreshKey} />
+          )}
+          {page === "compare" && <ComparePage refreshKey={refreshKey} />}
           {page === "admin" && user.role === "admin" && <AdminPage refreshKey={refreshKey} />}
         </div>
       </main>
@@ -348,7 +469,13 @@ export function App() {
   );
 }
 
-function LoginPage({ onLogin }: { onLogin: (user: User) => void }) {
+function LoginPage({
+  onLogin,
+  onBack,
+}: {
+  onLogin: (user: User) => void;
+  onBack: () => void;
+}) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -373,13 +500,7 @@ function LoginPage({ onLogin }: { onLogin: (user: User) => void }) {
     <div className="login-shell">
       <section className="login-brand-panel" aria-label="Product overview">
         <div className="login-brand-head">
-          <span className="brand-logo" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-              <path d="m9 12 2 2 4-4" />
-            </svg>
-          </span>
-          <span className="login-brand-name">AI Agent Audit</span>
+          <BrandLogo variant="blue-panel" />
         </div>
 
         <div className="login-illustration-wrap">
@@ -389,14 +510,13 @@ function LoginPage({ onLogin }: { onLogin: (user: User) => void }) {
             className="login-illustration"
           />
         </div>
-
-        <div className="login-brand-foot">
-          Independent scorecard &amp; audit trail for AI security agents.
-        </div>
       </section>
 
       <section className="login-form-panel">
         <div className="login-card">
+          <button type="button" className="login-back-link" onClick={onBack}>
+            Back to overview
+          </button>
           <h2 className="login-title">Sign in</h2>
           <p className="login-subtitle">Enter your account credentials to continue.</p>
           <form onSubmit={handleSubmit} className="stack-form">

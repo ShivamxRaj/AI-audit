@@ -21,9 +21,12 @@ class Settings:
     cookie_secure: bool = os.getenv("COOKIE_SECURE", "false").lower() == "true"
     serve_web_dist: bool = os.getenv("SERVE_WEB_DIST", "false").lower() == "true"
     auto_seed_demo: bool = os.getenv("AUTO_SEED_DEMO", "false").lower() == "true"
+    master_encryption_key: str = os.getenv("MASTER_ENCRYPTION_KEY", "")
+    max_upload_bytes: int = int(os.getenv("MAX_UPLOAD_BYTES", str(2 * 1024 * 1024)))
     max_ingest_bytes: int = int(os.getenv("MAX_INGEST_BYTES", str(256 * 1024)))
     max_failed_logins: int = int(os.getenv("MAX_FAILED_LOGINS", "5"))
     lockout_seconds: int = int(os.getenv("LOCKOUT_SECONDS", "300"))
+    max_calls_per_job: int = int(os.getenv("MAX_CALLS_PER_JOB", "500"))
 
 
 settings = Settings()

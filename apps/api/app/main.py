@@ -8,9 +8,9 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request, Response, status
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
-from sqlalchemy import text
+from sqlalchemy import inspect, text
 from sqlalchemy.orm import Session
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -49,6 +49,7 @@ from .security import (
     strip_html,
     verify_password,
 )
+from .v2_routes import router as v2_router
 
 
 def _utcnow() -> datetime:
@@ -123,9 +124,30 @@ def _recompute_snapshot(
     return snap
 
 
+def _ensure_v2_columns() -> None:
+    """Idempotently add v2 columns to existing v1 databases without losing data."""
+    inspector = inspect(engine)
+    if "users" not in inspector.get_table_names():
+        return
+    cols = {c["name"] for c in inspector.get_columns("users")}
+    with engine.begin() as conn:
+        if "tenant_id" not in cols:
+            conn.execute(
+                text(
+                    "ALTER TABLE users ADD COLUMN tenant_id VARCHAR(64) NOT NULL "
+                    "DEFAULT '00000000-0000-0000-0000-000000000001'"
+                )
+            )
+        if "email_verified" not in cols:
+            conn.execute(
+                text("ALTER TABLE users ADD COLUMN email_verified INTEGER NOT NULL DEFAULT 1")
+            )
+
+
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     Base.metadata.create_all(bind=engine)
+    _ensure_v2_columns()
     if settings.auto_seed_demo:
         _seed_demo_if_empty()
     yield
@@ -215,6 +237,7 @@ def _seed_demo_if_empty() -> None:
 
 
 app = FastAPI(title="AI Agent Audit & Accuracy Dashboard API", version="1.0.0", lifespan=lifespan)
+app.include_router(v2_router)
 
 
 @app.middleware("http")
@@ -227,7 +250,11 @@ async def security_headers_and_size_limit(request: Request, call_next):
                 content={"detail": f"Payload exceeds {settings.max_ingest_bytes} bytes"},
             )
     response = await call_next(request)
-    response.headers["Content-Security-Policy"] = "default-src 'self'; frame-ancestors 'none'"
+    response.headers["Content-Security-Policy"] = (
+        "default-src 'self'; "
+        "img-src 'self' data: https://landrick-shreethemes.vercel.app; "
+        "frame-ancestors 'none'"
+    )
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "DENY"
     return response
@@ -661,4 +688,18 @@ def admin_revoke_agent_key(
 
 _WEB_DIST_DIR = REPO_ROOT / "apps" / "web" / "dist"
 if settings.serve_web_dist and _WEB_DIST_DIR.is_dir():
-    app.mount("/", StaticFiles(directory=str(_WEB_DIST_DIR), html=True), name="web")
+    _INDEX_FILE = _WEB_DIST_DIR / "index.html"
+    app.mount("/assets", StaticFiles(directory=str(_WEB_DIST_DIR / "assets")), name="web-assets")
+
+    @app.get("/{full_path:path}")
+    def serve_spa(full_path: str):
+        if full_path.startswith("api/"):
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not Found")
+        candidate = (_WEB_DIST_DIR / full_path).resolve()
+        if (
+            full_path
+            and candidate.is_file()
+            and str(candidate).startswith(str(_WEB_DIST_DIR.resolve()))
+        ):
+            return FileResponse(candidate)
+        return FileResponse(_INDEX_FILE)
