@@ -296,6 +296,8 @@ async def security_headers_and_size_limit(request: Request, call_next):
                 content={"detail": f"Payload exceeds {settings.max_ingest_bytes} bytes"},
             )
     response = await call_next(request)
+    if request.url.path.startswith("/assets/"):
+        response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
     response.headers["Content-Security-Policy"] = (
         "default-src 'self'; "
         "img-src 'self' data: https://landrick-shreethemes.vercel.app; "

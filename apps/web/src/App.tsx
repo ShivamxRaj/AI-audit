@@ -146,6 +146,7 @@ export function App() {
   const [runFilterOutcome, setRunFilterOutcome] = useState<string>("");
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [authView, setAuthView] = useState<"landing" | "login" | "signup">("landing");
   const [selectedDatasetId, setSelectedDatasetId] = useState<string>("");
   const [refreshKey, setRefreshKey] = useState(0);
@@ -264,9 +265,23 @@ export function App() {
     .map((p) => p[0].toUpperCase())
     .join("");
 
+  const goToPage = (next: Page) => {
+    setPage(next);
+    setMobileMenuOpen(false);
+  };
+
   return (
     <div className="app-shell">
-      <aside className={`sidebar ${sidebarCollapsed ? "collapsed" : ""}`}>
+      {mobileMenuOpen && (
+        <div
+          className="mobile-sidebar-backdrop"
+          aria-hidden="true"
+          onClick={() => setMobileMenuOpen(false)}
+        />
+      )}
+      <aside
+        className={`sidebar ${sidebarCollapsed ? "collapsed" : ""} ${mobileMenuOpen ? "mobile-open" : ""}`}
+      >
         <div>
           <div className="sidebar-brand">
             {!sidebarCollapsed && <BrandLogo variant="dark" />}
@@ -287,7 +302,7 @@ export function App() {
             <button
               className={page === "runs" ? "active" : ""}
               title="Run List"
-              onClick={() => setPage("runs")}
+              onClick={() => goToPage("runs")}
             >
               <svg className="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                 <line x1="8" y1="6" x2="21" y2="6" />
@@ -302,7 +317,7 @@ export function App() {
             <button
               className={page === "metrics" ? "active" : ""}
               title="Metrics"
-              onClick={() => setPage("metrics")}
+              onClick={() => goToPage("metrics")}
             >
               <svg className="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                 <line x1="18" y1="20" x2="18" y2="10" />
@@ -314,7 +329,7 @@ export function App() {
             <button
               className={page === "missed" ? "active" : ""}
               title="Missed Attacks"
-              onClick={() => setPage("missed")}
+              onClick={() => goToPage("missed")}
             >
               <svg className="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                 <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
@@ -326,7 +341,7 @@ export function App() {
             <button
               className={page === "datasets" ? "active" : ""}
               title="Datasets"
-              onClick={() => setPage("datasets")}
+              onClick={() => goToPage("datasets")}
             >
               <svg className="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                 <ellipse cx="12" cy="5" rx="9" ry="3" />
@@ -338,7 +353,7 @@ export function App() {
             <button
               className={page === "providers" ? "active" : ""}
               title="AI Providers"
-              onClick={() => setPage("providers")}
+              onClick={() => goToPage("providers")}
             >
               <svg className="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                 <rect x="3" y="11" width="18" height="10" rx="2" />
@@ -350,7 +365,7 @@ export function App() {
             <button
               className={page === "run-test" ? "active" : ""}
               title="Run Test"
-              onClick={() => setPage("run-test")}
+              onClick={() => goToPage("run-test")}
             >
               <svg className="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                 <polygon points="5 3 19 12 5 21 5 3" />
@@ -360,7 +375,7 @@ export function App() {
             <button
               className={page === "compare" ? "active" : ""}
               title="Compare AIs"
-              onClick={() => setPage("compare")}
+              onClick={() => goToPage("compare")}
             >
               <svg className="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                 <path d="M18 20V10" />
@@ -373,7 +388,7 @@ export function App() {
               <button
                 className={page === "admin" ? "active" : ""}
                 title="Admin"
-                onClick={() => setPage("admin")}
+                onClick={() => goToPage("admin")}
               >
                 <svg className="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                   <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
@@ -462,7 +477,21 @@ export function App() {
 
       <main className="main-content">
         <div className="content-navbar">
-          <span className="content-navbar-title">{page === "runs" ? "" : PAGE_LABELS[page]}</span>
+          <div className="navbar-left-group">
+            <button
+              type="button"
+              className="mobile-menu-btn"
+              aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+              onClick={() => setMobileMenuOpen((v) => !v)}
+            >
+              <svg className="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                <line x1="3" y1="6" x2="21" y2="6" />
+                <line x1="3" y1="12" x2="21" y2="12" />
+                <line x1="3" y1="18" x2="21" y2="18" />
+              </svg>
+            </button>
+            <span className="content-navbar-title">{page === "runs" ? "" : PAGE_LABELS[page]}</span>
+          </div>
           <div className="refresh-group">
             <button type="button" className="refresh-btn" onClick={handleRefresh}>
               ↻ Refresh
