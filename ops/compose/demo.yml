@@ -23,6 +23,9 @@ services:
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-audit}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-audit_v1}
       SESSION_SECRET: ${SESSION_SECRET:?SESSION_SECRET is required}
       MASTER_ENCRYPTION_KEY: ${MASTER_ENCRYPTION_KEY:-}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      RESEND_FROM_EMAIL: ${RESEND_FROM_EMAIL:-onboarding@resend.dev}
+      APP_BASE_URL: ${APP_BASE_URL:-https://13.127.67.103.sslip.io}
       COOKIE_SECURE: ${COOKIE_SECURE:-false}
       SERVE_WEB_DIST: "true"
       AUTO_SEED_DEMO: ${AUTO_SEED_DEMO:-true}
