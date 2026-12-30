@@ -95,6 +95,11 @@ def get_current_user(
     user = db.get(User, user_id)
     if not user or user.role not in {"analyst", "manager", "admin"}:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Forbidden")
+    if getattr(user, "email_verified", 1) != 1:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Please verify your email address before accessing the dashboard.",
+        )
     return user
 
 

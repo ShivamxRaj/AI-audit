@@ -121,6 +121,7 @@ def process_one_job(db: Session, http_client=None, max_retries: int = 1, resolve
                     db.add(
                         AgentRun(
                             run_id=run_id,
+                            tenant_id=job.tenant_id,
                             agent_id=agent_id,
                             agent_version=provider.model,
                             case_id=case.case_id,
@@ -141,7 +142,7 @@ def process_one_job(db: Session, http_client=None, max_retries: int = 1, resolve
                 job.updated_at = _utcnow()
                 db.commit()
 
-            _recompute_snapshot(db, agent_id, provider.model, job.dataset_id, dataset_version)
+            _recompute_snapshot(db, agent_id, provider.model, job.dataset_id, dataset_version, tenant_id=job.tenant_id)
             db.commit()
 
         job.status = "completed"

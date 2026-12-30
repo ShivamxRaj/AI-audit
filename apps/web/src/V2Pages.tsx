@@ -29,12 +29,47 @@ export function SignupPage({
   const [devToken, setDevToken] = useState<string | null>(null);
   const [verifyToken, setVerifyToken] = useState("");
   const [verifiedEmail, setVerifiedEmail] = useState<string | null>(null);
+  const [resendMessage, setResendMessage] = useState<string | null>(null);
+  const [resending, setResending] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const urlToken = params.get("verify_token");
+    if (urlToken) {
+      setDevToken(urlToken);
+      setVerifyToken(urlToken);
+    }
+  }, []);
+
+  const handleResend = async () => {
+    if (!email.trim()) return;
+    setError(null);
+    setResendMessage(null);
+    setResending(true);
+    try {
+      const res = await api.resendVerification(email.trim());
+      if (res.verification_token_dev_only) {
+        setDevToken(res.verification_token_dev_only);
+        setVerifyToken(res.verification_token_dev_only);
+      }
+      setResendMessage(
+        res.email_sent
+          ? "A new verification link was sent to your email (expires in 30 minutes)."
+          : res.message || "A new verification code was generated (expires in 30 minutes).",
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not resend email");
+    } finally {
+      setResending(false);
+    }
+  };
 
   const handleSignup = async (e: FormEvent) => {
     e.preventDefault();
     setError(null);
+    setResendMessage(null);
     setSubmitting(true);
     try {
       const res = await api.signup({
@@ -43,8 +78,8 @@ export function SignupPage({
         email,
         password,
       });
-      setDevToken(res.verification_token_dev_only);
-      setVerifyToken(res.verification_token_dev_only);
+      setDevToken(res.verification_token_dev_only ?? "sent-via-email");
+      setVerifyToken(res.verification_token_dev_only ?? "");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Sign up failed");
     } finally {
@@ -106,11 +141,12 @@ export function SignupPage({
             <div>
               <h2 className="login-title">Verify email</h2>
               <p className="login-subtitle">
-                Enter the verification token below to activate your workspace.
+                Enter your single-use verification code (expires in 30 minutes). Dashboard access
+                stays blocked until verified.
               </p>
               <form onSubmit={handleVerify} className="stack-form">
                 <div className="field-group">
-                  <label className="field-label" htmlFor="verify-token">Verification token</label>
+                  <label className="field-label" htmlFor="verify-token">Verification code</label>
                   <input
                     id="verify-token"
                     className="field-input"
@@ -120,11 +156,23 @@ export function SignupPage({
                     required
                   />
                 </div>
+                {resendMessage && <div className="ok-text">{resendMessage}</div>}
                 {error && <div className="login-error" role="alert">{error}</div>}
                 <button type="submit" className="btn login-submit" disabled={submitting}>
                   {submitting ? "Verifying..." : "Verify email"}
                 </button>
               </form>
+              <p className="login-note">
+                Didn’t receive it?{" "}
+                <button
+                  type="button"
+                  className="link-inline"
+                  disabled={resending}
+                  onClick={handleResend}
+                >
+                  {resending ? "Sending..." : "Resend email"}
+                </button>
+              </p>
             </div>
           ) : (
             <div>

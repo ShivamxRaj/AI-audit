@@ -199,6 +199,18 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ token }),
     }),
+  resendVerification: (email: string) =>
+    request<{
+      sent: boolean;
+      email_sent?: boolean;
+      already_verified?: boolean;
+      expires_in_minutes?: number;
+      verification_token_dev_only?: string | null;
+      message?: string;
+    }>("/api/v1/auth/resend-verification", {
+      method: "POST",
+      body: JSON.stringify({ email }),
+    }),
   logout: () => request<{ status: string }>("/api/v1/auth/logout", { method: "POST" }),
   listRuns: (params: { outcome_class?: string; case_id?: string; limit?: number; offset?: number }) => {
     const q = new URLSearchParams();

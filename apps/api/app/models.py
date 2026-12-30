@@ -133,6 +133,7 @@ class AgentRun(Base):
     __tablename__ = "agent_runs"
 
     run_id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    tenant_id: Mapped[str] = mapped_column(String(36), nullable=False, default=DEFAULT_TENANT_ID, index=True)
     agent_id: Mapped[str] = mapped_column(String(128), nullable=False, index=True)
     agent_version: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
     case_id: Mapped[str | None] = mapped_column(
@@ -165,11 +166,12 @@ class ScoreSnapshot(Base):
     __tablename__ = "score_snapshots"
     __table_args__ = (
         UniqueConstraint(
-            "agent_id", "agent_version", "dataset_id", "dataset_version", name="uq_snapshot_key"
+            "tenant_id", "agent_id", "agent_version", "dataset_id", "dataset_version", name="uq_snapshot_key"
         ),
     )
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid_str)
+    tenant_id: Mapped[str] = mapped_column(String(36), nullable=False, default=DEFAULT_TENANT_ID, index=True)
     agent_id: Mapped[str] = mapped_column(String(128), nullable=False)
     agent_version: Mapped[str] = mapped_column(String(64), nullable=False)
     dataset_id: Mapped[str] = mapped_column(String(128), nullable=False)

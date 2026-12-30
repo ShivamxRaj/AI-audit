@@ -237,3 +237,91 @@ def test_worker_processes_job_without_sending_gold_label(test_env) -> None:
     for body_text in captured_bodies:
         assert "gold_label" not in body_text
 
+
+def test_unverified_user_blocked_and_resend_rate_limited(client: TestClient) -> None:
+    s = client.post(
+        "/api/v1/auth/signup",
+        json={
+            "enterprise_name": "Delta Corp",
+            "name": "Delta Admin",
+            "email": "delta@corp.example",
+            "password": "DeltaPass123!",
+        },
+    )
+    assert s.status_code == 201, s.text
+    assert s.json()["expires_in_minutes"] == 30
+    token = s.json()["verification_token_dev_only"]
+
+    # Must refuse login BEFORE email is verified
+    blocked = client.post(
+        "/api/v1/auth/login",
+        json={"email": "delta@corp.example", "password": "DeltaPass123!"},
+    )
+    assert blocked.status_code == 403
+
+    # Must rate-limit resend within 60 seconds
+    resend = client.post(
+        "/api/v1/auth/resend-verification",
+        json={"email": "delta@corp.example"},
+    )
+    assert resend.status_code == 429
+
+    # Verify email -> login now succeeds
+    v = client.post("/api/v1/auth/verify-email", json={"token": token})
+    assert v.status_code == 200
+    ok = client.post(
+        "/api/v1/auth/login",
+        json={"email": "delta@corp.example", "password": "DeltaPass123!"},
+    )
+    assert ok.status_code == 200
+
+
+def test_new_enterprise_sees_zero_runs_and_scores_and_cannot_guess_run_id(test_env) -> None:
+    client, session_factory = test_env
+    # Seed a run under the default enterprise (simulates demo data)
+    with session_factory() as db:
+        db.add(
+            AgentRun(
+                run_id="demo-run-001",
+                tenant_id="default-enterprise",
+                agent_id="standin",
+                agent_version="0.1.0",
+                case_id=None,
+                started_at="2026-12-30T10:00:00Z",
+                ended_at="2026-12-30T10:00:01Z",
+                status="ok",
+                predicted_label="attack",
+                confidence=0.9,
+                outcome_class="TP",
+                steps_json="[]",
+                evidence_json="[]",
+            )
+        )
+        db.commit()
+
+    # Sign up a brand-new enterprise — must see ZERO runs/metrics and 404 on demo-run-001
+    _signup_and_login(client, "Epsilon Corp", "epsilon@corp.example", "EpsilonPass123!")
+
+    runs = client.get("/api/v1/runs")
+    assert runs.status_code == 200
+    assert runs.json()["total"] == 0
+    assert runs.json()["items"] == []
+
+    metrics = client.get("/api/v1/metrics")
+    assert metrics.status_code == 200
+    assert metrics.json()["n_total"] == 0
+
+    missed = client.get("/api/v1/missed-attacks")
+    assert missed.status_code == 200
+    assert missed.json()["total"] == 0
+
+    # Guessing another tenant's run_id MUST return 404
+    assert client.get("/api/v1/runs/demo-run-001").status_code == 404
+    assert (
+        client.post(
+            "/api/v1/runs/demo-run-001/feedback",
+            json={"verdict": "wrong", "comment": "cross-tenant probe"},
+        ).status_code
+        == 404
+    )
+

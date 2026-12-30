@@ -22,6 +22,7 @@ from packages.scorer import classify_run, compute_metrics  # noqa: E402
 from .config import settings
 from .db import Base, SessionLocal, engine, get_db
 from .models import (
+    DEFAULT_TENANT_ID,
     AdminAuditLog,
     AgentKey,
     AgentRun,
@@ -62,11 +63,13 @@ def _recompute_snapshot(
     agent_version: str,
     dataset_id: str,
     dataset_version: str,
+    tenant_id: str = DEFAULT_TENANT_ID,
 ) -> ScoreSnapshot:
     rows = (
         db.query(AgentRun.outcome_class)
         .join(AuditCase, AgentRun.case_id == AuditCase.case_id)
         .filter(
+            AgentRun.tenant_id == tenant_id,
             AgentRun.agent_id == agent_id,
             AgentRun.agent_version == agent_version,
             AuditCase.dataset_id == dataset_id,
@@ -79,6 +82,7 @@ def _recompute_snapshot(
     snap = (
         db.query(ScoreSnapshot)
         .filter(
+            ScoreSnapshot.tenant_id == tenant_id,
             ScoreSnapshot.agent_id == agent_id,
             ScoreSnapshot.agent_version == agent_version,
             ScoreSnapshot.dataset_id == dataset_id,
@@ -88,6 +92,7 @@ def _recompute_snapshot(
     )
     if snap is None:
         snap = ScoreSnapshot(
+            tenant_id=tenant_id,
             agent_id=agent_id,
             agent_version=agent_version,
             dataset_id=dataset_id,
@@ -125,23 +130,48 @@ def _recompute_snapshot(
 
 
 def _ensure_v2_columns() -> None:
-    """Idempotently add v2 columns to existing v1 databases without losing data."""
+    """Idempotently add v2 tenant columns to existing v1 databases without losing data."""
     inspector = inspect(engine)
-    if "users" not in inspector.get_table_names():
-        return
-    cols = {c["name"] for c in inspector.get_columns("users")}
+    tables = set(inspector.get_table_names())
     with engine.begin() as conn:
-        if "tenant_id" not in cols:
+        if "users" in tables:
+            cols = {c["name"] for c in inspector.get_columns("users")}
+            if "tenant_id" not in cols:
+                conn.execute(
+                    text(
+                        f"ALTER TABLE users ADD COLUMN tenant_id VARCHAR(64) NOT NULL "
+                        f"DEFAULT '{DEFAULT_TENANT_ID}'"
+                    )
+                )
+            if "email_verified" not in cols:
+                conn.execute(
+                    text("ALTER TABLE users ADD COLUMN email_verified INTEGER NOT NULL DEFAULT 1")
+                )
+            # Normalize any legacy placeholder tenant_id to DEFAULT_TENANT_ID
             conn.execute(
                 text(
-                    "ALTER TABLE users ADD COLUMN tenant_id VARCHAR(64) NOT NULL "
-                    "DEFAULT '00000000-0000-0000-0000-000000000001'"
+                    f"UPDATE users SET tenant_id = '{DEFAULT_TENANT_ID}' "
+                    "WHERE tenant_id = '00000000-0000-0000-0000-000000000001'"
                 )
             )
-        if "email_verified" not in cols:
-            conn.execute(
-                text("ALTER TABLE users ADD COLUMN email_verified INTEGER NOT NULL DEFAULT 1")
-            )
+        if "agent_runs" in tables:
+            cols = {c["name"] for c in inspector.get_columns("agent_runs")}
+            if "tenant_id" not in cols:
+                conn.execute(
+                    text(
+                        f"ALTER TABLE agent_runs ADD COLUMN tenant_id VARCHAR(64) NOT NULL "
+                        f"DEFAULT '{DEFAULT_TENANT_ID}'"
+                    )
+                )
+        if "score_snapshots" in tables:
+            cols = {c["name"] for c in inspector.get_columns("score_snapshots")}
+            if "tenant_id" not in cols:
+                conn.execute(
+                    text(
+                        f"ALTER TABLE score_snapshots ADD COLUMN tenant_id VARCHAR(64) NOT NULL "
+                        f"DEFAULT '{DEFAULT_TENANT_ID}'"
+                    )
+                )
 
 
 @asynccontextmanager
@@ -298,6 +328,12 @@ def login(payload: LoginRequest, response: Response, db: Session = Depends(get_d
     user.locked_until = None
     db.commit()
 
+    if getattr(user, "email_verified", 1) != 1:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Please verify your email address before signing in.",
+        )
+
     token = create_session_token(user.id)
     response.set_cookie(
         key=SESSION_COOKIE_NAME,
@@ -389,11 +425,13 @@ def list_runs(
     case_id: str | None = Query(default=None),
     limit: int = Query(default=50, ge=1, le=200),
     offset: int = Query(default=0, ge=0),
-    _user: User = Depends(require_role("analyst", "manager", "admin")),
+    user: User = Depends(require_role("analyst", "manager", "admin")),
     db: Session = Depends(get_db),
 ):
-    q = db.query(AgentRun, AuditCase.gold_label).outerjoin(
-        AuditCase, AgentRun.case_id == AuditCase.case_id
+    q = (
+        db.query(AgentRun, AuditCase.gold_label)
+        .outerjoin(AuditCase, AgentRun.case_id == AuditCase.case_id)
+        .filter(AgentRun.tenant_id == user.tenant_id)
     )
     if outcome_class:
         q = q.filter(AgentRun.outcome_class == outcome_class)
@@ -423,10 +461,14 @@ def list_runs(
 @app.get("/api/v1/runs/{run_id}")
 def get_run_detail(
     run_id: str,
-    _user: User = Depends(require_role("analyst", "manager", "admin")),
+    user: User = Depends(require_role("analyst", "manager", "admin")),
     db: Session = Depends(get_db),
 ):
-    run = db.get(AgentRun, run_id)
+    run = (
+        db.query(AgentRun)
+        .filter(AgentRun.run_id == run_id, AgentRun.tenant_id == user.tenant_id)
+        .first()
+    )
     if not run:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Run not found")
 
@@ -482,7 +524,11 @@ def submit_feedback(
     user: User = Depends(require_role("analyst", "manager", "admin")),
     db: Session = Depends(get_db),
 ):
-    run = db.get(AgentRun, run_id)
+    run = (
+        db.query(AgentRun)
+        .filter(AgentRun.run_id == run_id, AgentRun.tenant_id == user.tenant_id)
+        .first()
+    )
     if not run:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Run not found")
 
@@ -508,10 +554,15 @@ def submit_feedback(
 
 @app.get("/api/v1/metrics")
 def get_metrics(
-    _user: User = Depends(require_role("analyst", "manager", "admin")),
+    user: User = Depends(require_role("analyst", "manager", "admin")),
     db: Session = Depends(get_db),
 ):
-    snap = db.query(ScoreSnapshot).order_by(ScoreSnapshot.generated_at.desc()).first()
+    snap = (
+        db.query(ScoreSnapshot)
+        .filter(ScoreSnapshot.tenant_id == user.tenant_id)
+        .order_by(ScoreSnapshot.generated_at.desc())
+        .first()
+    )
     if not snap:
         return {
             "agent_id": None,
@@ -557,13 +608,13 @@ def get_metrics(
 def get_missed_attacks(
     limit: int = Query(default=50, ge=1, le=200),
     offset: int = Query(default=0, ge=0),
-    _user: User = Depends(require_role("analyst", "manager", "admin")),
+    user: User = Depends(require_role("analyst", "manager", "admin")),
     db: Session = Depends(get_db),
 ):
     q = (
         db.query(AgentRun, AuditCase)
         .join(AuditCase, AgentRun.case_id == AuditCase.case_id)
-        .filter(AgentRun.outcome_class == "FN")
+        .filter(AgentRun.tenant_id == user.tenant_id, AgentRun.outcome_class == "FN")
     )
     total = q.count()
     rows = q.order_by(AgentRun.started_at.desc()).offset(offset).limit(limit).all()
@@ -598,9 +649,11 @@ def admin_create_user(
     if db.query(User).filter(User.email == payload.email).first():
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Email already exists")
     user = User(
+        tenant_id=admin.tenant_id,
         email=payload.email,
         name=payload.name,
         role=payload.role,
+        email_verified=1,
         password_hash=hash_password(payload.password),
     )
     db.add(user)

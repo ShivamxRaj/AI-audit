@@ -25,6 +25,7 @@ from packages.scorer import compute_metrics  # noqa: E402
 from .config import settings
 from .crypto import encrypt_api_key, key_prefix
 from .db import get_db
+from .mailer import send_verification_email
 from .models import (
     AIProvider,
     AgentRun,
@@ -58,6 +59,10 @@ class SignupRequest(BaseModel):
 
 class VerifyEmailRequest(BaseModel):
     token: str = Field(min_length=10)
+
+
+class ResendVerificationRequest(BaseModel):
+    email: str = Field(min_length=3, max_length=255)
 
 
 class CreateAIProviderRequest(BaseModel):
@@ -99,16 +104,73 @@ def signup(payload: SignupRequest, db: Session = Depends(get_db)):
         EmailVerificationToken(
             user_id=user.id,
             token_hash=_sha256(raw_token),
-            expires_at=_utcnow() + timedelta(hours=24),
+            expires_at=_utcnow() + timedelta(minutes=30),
         )
     )
     db.commit()
+    email_sent = send_verification_email(user.email, raw_token)
     return {
         "enterprise_id": enterprise.id,
         "user_id": user.id,
         "email": user.email,
         "email_verified": False,
-        "verification_token_dev_only": raw_token,
+        "email_sent": email_sent,
+        "expires_in_minutes": 30,
+        "verification_token_dev_only": None if settings.resend_api_key else raw_token,
+    }
+
+
+@router.post("/auth/resend-verification")
+def resend_verification(payload: ResendVerificationRequest, db: Session = Depends(get_db)):
+    email = payload.email.strip().lower()
+    user = db.query(User).filter(User.email == email).first()
+    if not user:
+        # Don't leak whether email exists
+        return {"sent": True, "message": "If this account exists and is unverified, a new link was sent."}
+    if user.email_verified == 1:
+        return {"sent": False, "already_verified": True, "message": "Email is already verified."}
+
+    now = _utcnow()
+    one_hour_ago = now - timedelta(hours=1)
+    recent_tokens = (
+        db.query(EmailVerificationToken)
+        .filter(
+            EmailVerificationToken.user_id == user.id,
+            EmailVerificationToken.created_at >= one_hour_ago,
+        )
+        .order_by(EmailVerificationToken.created_at.desc())
+        .all()
+    )
+    if recent_tokens:
+        latest = recent_tokens[0].created_at
+        if latest.tzinfo is None:
+            latest = latest.replace(tzinfo=timezone.utc)
+        if (now - latest).total_seconds() < 60:
+            raise HTTPException(
+                status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                detail="Please wait 60 seconds before requesting another verification email.",
+            )
+    if len(recent_tokens) >= 3:
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Maximum 3 verification emails per hour reached. Please try again later.",
+        )
+
+    raw_token = secrets.token_urlsafe(24)
+    db.add(
+        EmailVerificationToken(
+            user_id=user.id,
+            token_hash=_sha256(raw_token),
+            expires_at=now + timedelta(minutes=30),
+        )
+    )
+    db.commit()
+    email_sent = send_verification_email(user.email, raw_token)
+    return {
+        "sent": True,
+        "email_sent": email_sent,
+        "expires_in_minutes": 30,
+        "verification_token_dev_only": None if settings.resend_api_key else raw_token,
     }
 
 
@@ -459,13 +521,21 @@ def compare_agents(
     rows_a = (
         db.query(AgentRun, AuditCase)
         .join(AuditCase, AgentRun.case_id == AuditCase.case_id)
-        .filter(AuditCase.dataset_id == dataset_id, AgentRun.agent_id == agent_a)
+        .filter(
+            AgentRun.tenant_id == user.tenant_id,
+            AuditCase.dataset_id == dataset_id,
+            AgentRun.agent_id == agent_a,
+        )
         .all()
     )
     rows_b = (
         db.query(AgentRun, AuditCase)
         .join(AuditCase, AgentRun.case_id == AuditCase.case_id)
-        .filter(AuditCase.dataset_id == dataset_id, AgentRun.agent_id == agent_b)
+        .filter(
+            AgentRun.tenant_id == user.tenant_id,
+            AuditCase.dataset_id == dataset_id,
+            AgentRun.agent_id == agent_b,
+        )
         .all()
     )
     map_a = {c.case_id: (r, c) for r, c in rows_a}

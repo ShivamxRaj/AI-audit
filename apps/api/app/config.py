@@ -27,6 +27,9 @@ class Settings:
     max_failed_logins: int = int(os.getenv("MAX_FAILED_LOGINS", "5"))
     lockout_seconds: int = int(os.getenv("LOCKOUT_SECONDS", "300"))
     max_calls_per_job: int = int(os.getenv("MAX_CALLS_PER_JOB", "500"))
+    resend_api_key: str = os.getenv("RESEND_API_KEY", "")
+    resend_from_email: str = os.getenv("RESEND_FROM_EMAIL", "onboarding@resend.dev")
+    app_base_url: str = os.getenv("APP_BASE_URL", "https://13.127.67.103.sslip.io")
 
 
 settings = Settings()

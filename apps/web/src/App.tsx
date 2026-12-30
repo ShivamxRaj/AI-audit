@@ -58,6 +58,37 @@ function formatPct(value: number | null): string {
   return `${(value * 100).toFixed(1)}%`;
 }
 
+function outcomeLabel(outcome: string): string {
+  switch (outcome) {
+    case "TP":
+      return "Attack caught";
+    case "FP":
+      return "False alarm";
+    case "TN":
+      return "Normal activity, correctly ignored";
+    case "FN":
+      return "Missed attack";
+    default:
+      return "Could not be checked: the AI did not answer in time";
+  }
+}
+
+function runSummarySentence(detail: RunDetail): string {
+  if (detail.outcome_class === "TP") {
+    return "The AI read the alert and correctly caught it as an attack.";
+  }
+  if (detail.outcome_class === "FN") {
+    return "The AI read the alert, said it was normal, but it was really an attack.";
+  }
+  if (detail.outcome_class === "FP") {
+    return "The AI read the alert and raised an alarm, but the activity was actually normal.";
+  }
+  if (detail.outcome_class === "TN") {
+    return "The AI read the alert and correctly recognized it as normal activity.";
+  }
+  return "Could not be checked: the AI did not answer in time or returned an unclear response.";
+}
+
 export function App() {
   const [user, setUser] = useState<User | null>(null);
   const [authChecked, setAuthChecked] = useState(false);
@@ -396,6 +427,8 @@ export function App() {
               outcomeClass={runFilterOutcome}
               onOutcomeChange={setRunFilterOutcome}
               onOpenRun={openRun}
+              onGoDatasets={() => setPage("datasets")}
+              onGoProviders={() => setPage("providers")}
               refreshKey={refreshKey}
             />
           )}
@@ -406,7 +439,14 @@ export function App() {
               refreshKey={refreshKey}
             />
           )}
-          {page === "metrics" && <MetricsPage onDrillDown={openFilteredRuns} refreshKey={refreshKey} />}
+          {page === "metrics" && (
+            <MetricsPage
+              onDrillDown={openFilteredRuns}
+              onGoDatasets={() => setPage("datasets")}
+              onGoProviders={() => setPage("providers")}
+              refreshKey={refreshKey}
+            />
+          )}
           {page === "missed" && <MissedAttacksPage onOpenRun={openRun} refreshKey={refreshKey} />}
           {page === "datasets" && (
             <DatasetsPage
@@ -585,11 +625,15 @@ function RunListPage({
   outcomeClass,
   onOutcomeChange,
   onOpenRun,
+  onGoDatasets,
+  onGoProviders,
   refreshKey,
 }: {
   outcomeClass: string;
   onOutcomeChange: (val: string) => void;
   onOpenRun: (runId: string) => void;
+  onGoDatasets: () => void;
+  onGoProviders: () => void;
   refreshKey: number;
 }) {
   const [runs, setRuns] = useState<RunSummary[]>([]);
@@ -644,11 +688,11 @@ function RunListPage({
         <div className="filter-pills">
           {[
             { label: "All", value: "" },
-            { label: "TP (Caught)", value: "TP" },
-            { label: "FN (Missed Attack)", value: "FN" },
-            { label: "FP (False Alarm)", value: "FP" },
-            { label: "TN (Benign)", value: "TN" },
-            { label: "Unscored", value: "unscored" },
+            { label: "Attack caught", value: "TP" },
+            { label: "Missed attack", value: "FN" },
+            { label: "False alarm", value: "FP" },
+            { label: "Normal activity", value: "TN" },
+            { label: "Could not check", value: "unscored" },
           ].map((pill) => (
             <button
               key={pill.label}
@@ -670,7 +714,25 @@ function RunListPage({
         </div>
         {error && <div className="error-text">{error}</div>}
         {runs.length === 0 ? (
-          <p>No runs found.</p>
+          !caseId && !outcomeClass ? (
+            <div className="empty-onboarding">
+              <h3 className="mt-0">Add a dataset or API key to start</h3>
+              <p className="subtext">
+                Your workspace is empty and private. Add your AI’s API key, pick your dataset or
+                our default dataset, and run a test to see results here.
+              </p>
+              <div className="controls">
+                <button type="button" className="btn" onClick={onGoDatasets}>
+                  Add dataset
+                </button>
+                <button type="button" className="btn secondary" onClick={onGoProviders}>
+                  Add API key
+                </button>
+              </div>
+            </div>
+          ) : (
+            <p>No runs match this filter.</p>
+          )
         ) : (
           <>
             <table>
@@ -696,7 +758,9 @@ function RunListPage({
                     <td>{r.predicted_label}</td>
                     <td>{r.gold_label ?? "—"}</td>
                     <td>
-                      <span className={`badge badge-${r.outcome_class}`}>{r.outcome_class}</span>
+                      <span className={`badge badge-${r.outcome_class}`}>
+                        {outcomeLabel(r.outcome_class)}
+                      </span>
                     </td>
                     <td>
                       <button
@@ -791,6 +855,7 @@ function RunDetailPage({
   const [detail, setDetail] = useState<RunDetail | null>(null);
   const [verdict, setVerdict] = useState<"right" | "wrong">("right");
   const [comment, setComment] = useState("");
+  const [showTech, setShowTech] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const load = () => {
@@ -824,17 +889,30 @@ function RunDetailPage({
 
       <div className="card">
         <h2 className="mt-0">
-          Run {detail.run_id}{" "}
+          {outcomeLabel(detail.outcome_class)}{" "}
           <span className={`badge badge-${detail.outcome_class}`}>{detail.outcome_class}</span>
         </h2>
-        <p>
-          <strong>Predicted:</strong> {detail.predicted_label} | <strong>Gold Label:</strong>{" "}
-          {detail.gold_label ?? "missing"} | <strong>Status:</strong> {detail.status} |{" "}
-          <strong>Confidence:</strong>{" "}
-          {detail.confidence !== null && detail.confidence !== undefined
-            ? `${(detail.confidence * 100).toFixed(0)}%`
-            : "n/a"}
-        </p>
+        <p className="subtext">{runSummarySentence(detail)}</p>
+        <div className="controls">
+          <button
+            type="button"
+            className="btn secondary"
+            onClick={() => setShowTech((v) => !v)}
+          >
+            {showTech ? "Hide technical details" : "Show technical details"}
+          </button>
+        </div>
+        {showTech && (
+          <p className="subtext">
+            <strong>Run ID:</strong> {detail.run_id} | <strong>Predicted:</strong>{" "}
+            {detail.predicted_label} | <strong>Gold Label:</strong>{" "}
+            {detail.gold_label ?? "missing"} | <strong>Status:</strong> {detail.status} |{" "}
+            <strong>Confidence:</strong>{" "}
+            {detail.confidence !== null && detail.confidence !== undefined
+              ? `${(detail.confidence * 100).toFixed(0)}%`
+              : "n/a"}
+          </p>
+        )}
       </div>
 
       <div className="detail-grid">
@@ -863,20 +941,27 @@ function RunDetailPage({
 
         <div>
           <div className="card">
-            <h3 className="mt-0">Agent Investigation Timeline</h3>
-            <ol className="timeline">
-              {detail.steps.map((s) => (
-                <li key={s.seq} className="timeline-item">
-                  <div className="timeline-head">
-                    <span className="step-type">{s.type}</span>
-                    <strong>
-                      #{s.seq} {s.name}
-                    </strong>
-                  </div>
-                  <div className="timeline-detail">{s.detail}</div>
-                </li>
-              ))}
-            </ol>
+            <h3 className="mt-0">What the AI checked</h3>
+            {!showTech ? (
+              <p className="subtext">
+                {detail.steps.length} check(s) completed. Click{" "}
+                <strong>Show technical details</strong> above to inspect raw step logs.
+              </p>
+            ) : (
+              <ol className="timeline">
+                {detail.steps.map((s) => (
+                  <li key={s.seq} className="timeline-item">
+                    <div className="timeline-head">
+                      <span className="step-type">{s.type}</span>
+                      <strong>
+                        #{s.seq} {s.name}
+                      </strong>
+                    </div>
+                    <div className="timeline-detail">{s.detail}</div>
+                  </li>
+                ))}
+              </ol>
+            )}
           </div>
 
           <div className="card">
@@ -926,9 +1011,13 @@ function ScoreMeter({ value, fillClass }: { value: number | null; fillClass: str
 
 function MetricsPage({
   onDrillDown,
+  onGoDatasets,
+  onGoProviders,
   refreshKey,
 }: {
   onDrillDown: (outcome: string) => void;
+  onGoDatasets: () => void;
+  onGoProviders: () => void;
   refreshKey: number;
 }) {
   const [m, setM] = useState<MetricsSnapshot | null>(null);
@@ -945,19 +1034,30 @@ function MetricsPage({
   if (!m) return <div>Loading metrics...</div>;
   if (m.n_total === 0) {
     return (
-      <div className="card">
-        <h2>Metrics</h2>
-        <p>no scored runs</p>
+      <div className="card empty-onboarding">
+        <h2 className="mt-0">Add a dataset or API key to start</h2>
+        <p className="subtext">
+          No runs have been scored in your workspace yet. Add an API key and run a test on your
+          dataset or the default dataset to view scores here.
+        </p>
+        <div className="controls">
+          <button type="button" className="btn" onClick={onGoDatasets}>
+            Add dataset
+          </button>
+          <button type="button" className="btn secondary" onClick={onGoProviders}>
+            Add API key
+          </button>
+        </div>
       </div>
     );
   }
 
   const distribution = [
-    { key: "TP", label: "TP (Caught)", count: m.tp },
-    { key: "FN", label: "FN (Missed Attack)", count: m.fn },
-    { key: "TN", label: "TN (Benign)", count: m.tn },
-    { key: "FP", label: "FP (False Alarm)", count: m.fp },
-    { key: "unscored", label: "Unscored", count: m.unscored },
+    { key: "TP", label: "Attack caught", count: m.tp },
+    { key: "FN", label: "Missed attack", count: m.fn },
+    { key: "TN", label: "Normal activity, ignored", count: m.tn },
+    { key: "FP", label: "False alarm", count: m.fp },
+    { key: "unscored", label: "Could not be checked", count: m.unscored },
   ];
 
   return (
@@ -984,7 +1084,7 @@ function MetricsPage({
                 <circle cx="12" cy="12" r="4" />
               </svg>
             </span>
-            <div className="metric-label">Recall (Headline)</div>
+            <div className="metric-label">Share of real attacks caught</div>
           </div>
           <div className="metric-value">{formatPct(m.recall)}</div>
           <ScoreMeter value={m.recall} fillClass="meter-fill-primary" />
@@ -999,7 +1099,7 @@ function MetricsPage({
                 <line x1="15" y1="9" x2="9" y2="15" />
               </svg>
             </span>
-            <div className="metric-label">Missed Attacks (FN)</div>
+            <div className="metric-label">Missed attack</div>
           </div>
           <div className="metric-value">{m.fn}</div>
           <div className="metric-n">n = {m.tp + m.fn} real attacks</div>
@@ -1012,7 +1112,7 @@ function MetricsPage({
                 <circle cx="12" cy="12" r="9" />
               </svg>
             </span>
-            <div className="metric-label">Precision</div>
+            <div className="metric-label">Share of attack warnings that were correct</div>
           </div>
           <div className="metric-value">{formatPct(m.precision)}</div>
           <ScoreMeter value={m.precision} fillClass="meter-fill-ok" />
@@ -1027,7 +1127,7 @@ function MetricsPage({
                 <line x1="12" y1="17" x2="12.01" y2="17" />
               </svg>
             </span>
-            <div className="metric-label">False Positives (FP)</div>
+            <div className="metric-label">False alarm</div>
           </div>
           <div className="metric-value">{m.fp}</div>
           <div className="metric-n">n = {m.fp + m.tn} benign cases</div>
