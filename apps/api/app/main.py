@@ -27,6 +27,7 @@ from .models import (
     AgentKey,
     AgentRun,
     AuditCase,
+    Dataset,
     RunFeedback,
     ScoreSnapshot,
     User,
@@ -220,6 +221,21 @@ def _seed_demo_if_empty() -> None:
         cases = json.loads(target_path.read_text(encoding="utf-8"))
         dataset_id = cases[0]["dataset_id"]
         dataset_version = cases[0]["dataset_version"]
+
+        # Ensure the shared default dataset appears in Datasets/Run Test for all enterprises
+        if db.get(Dataset, dataset_id) is None:
+            db.add(
+                Dataset(
+                    id=dataset_id,
+                    tenant_id=None,
+                    name="Default Benchmark (CIC-IDS2017)",
+                    dataset_version=dataset_version,
+                    is_default=1,
+                    case_count=len(cases),
+                    created_by=None,
+                )
+            )
+            db.flush()
 
         already_seeded = (
             db.query(AuditCase).filter(AuditCase.dataset_id == dataset_id).count() > 0

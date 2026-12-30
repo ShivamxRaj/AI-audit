@@ -2307,3 +2307,26 @@ button.link-inline {
   margin-top: 1rem;
   margin-bottom: 0;
 }
+
+button.back-link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  background: transparent;
+  border: none;
+  padding: 0.25rem 0;
+  color: #475569;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+button.back-link-btn:hover {
+  color: #0f172a;
+}
+
+button.back-link-btn svg {
+  width: 17px;
+  height: 17px;
+}

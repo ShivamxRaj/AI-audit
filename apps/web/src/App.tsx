@@ -89,6 +89,55 @@ function runSummarySentence(detail: RunDetail): string {
   return "Could not be checked: the AI did not answer in time or returned an unclear response.";
 }
 
+function describeAlertPlainly(body: string): string[] {
+  const notes: string[] = [];
+  const ep = body.match(/Endpoint:\s*([^\s]+)\s*->\s*([^\s|]+)/i);
+  if (ep) {
+    const portMatch = ep[2].match(/:(\d+)$/);
+    const port = portMatch ? portMatch[1] : "";
+    const service =
+      port === "80"
+        ? " (standard website traffic)"
+        : port === "443"
+          ? " (secure website traffic)"
+          : port === "22"
+            ? " (remote login)"
+            : "";
+    notes.push(`A computer (${ep[1]}) contacted another computer (${ep[2]})${service}.`);
+  }
+
+  const dur = body.match(/Duration\(us\)=(\d+)/i);
+  const fwd = body.match(/FwdPkts=(\d+)/i);
+  const bwd = body.match(/BwdPkts=(\d+)/i);
+  if (dur || fwd || bwd) {
+    const secs = dur ? (Number(dur[1]) / 1_000_000).toFixed(2) : null;
+    const parts: string[] = [];
+    if (secs) parts.push(`lasted about ${secs} seconds`);
+    if (fwd && bwd) parts.push(`sent ${fwd[1]} messages out and ${bwd[1]} back`);
+    if (parts.length > 0) notes.push(`The activity ${parts.join(" and ")}.`);
+  }
+
+  const syn = body.match(/SYN=(\d+)/i);
+  const rst = body.match(/RST=(\d+)/i);
+  if (syn || rst) {
+    const synN = syn ? Number(syn[1]) : 0;
+    const rstN = rst ? Number(rst[1]) : 0;
+    if (synN >= 5 || rstN >= 1) {
+      notes.push(
+        `It included ${synN} connection attempt(s) and ${rstN} sudden reset(s), which can happen during normal errors or during scans.`,
+      );
+    } else {
+      notes.push("Connection signals looked quiet with no burst of repeated attempts.");
+    }
+  }
+
+  if (notes.length === 0) {
+    const trimmed = body.trim();
+    notes.push(trimmed.length > 220 ? `${trimmed.slice(0, 220)}...` : trimmed);
+  }
+  return notes;
+}
+
 export function App() {
   const [user, setUser] = useState<User | null>(null);
   const [authChecked, setAuthChecked] = useState(false);
@@ -347,7 +396,6 @@ export function App() {
             <div className={`status-card ${systemOnline ? "" : "offline"}`}>
               <div>
                 <div className="status-head">
-                  <span className={`status-dot ${systemOnline ? "" : "offline"}`} />
                   <span className={`status-text ${systemOnline ? "" : "offline"}`}>
                     {systemOnline ? "System Online" : "System Offline"}
                   </span>
@@ -883,8 +931,12 @@ function RunDetailPage({
 
   return (
     <div>
-      <button className="btn secondary mb-1" onClick={onBack}>
-        Back to Run List
+      <button type="button" className="back-link-btn mb-1" onClick={onBack}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <line x1="19" y1="12" x2="5" y2="12" />
+          <polyline points="12 19 5 12 12 5" />
+        </svg>
+        <span>Back to Run List</span>
       </button>
 
       <div className="card">
@@ -919,23 +971,41 @@ function RunDetailPage({
         <div>
           {detail.input && (
             <div className="card">
-              <h3 className="mt-0">Alert Input (Plain Text)</h3>
-              <p>
-                <strong>{detail.input.title}</strong> ({detail.input.channel})
-              </p>
-              <pre className="plain-text">{detail.input.body}</pre>
+              <h3 className="mt-0">{showTech ? "Alert Input (Technical Log)" : "What happened"}</h3>
+              {!showTech ? (
+                <ul>
+                  {describeAlertPlainly(detail.input.body).map((line, i) => (
+                    <li key={i}>{line}</li>
+                  ))}
+                </ul>
+              ) : (
+                <>
+                  <p>
+                    <strong>{detail.input.title}</strong> ({detail.input.channel})
+                  </p>
+                  <pre className="plain-text">{detail.input.body}</pre>
+                </>
+              )}
             </div>
           )}
 
           <div className="card">
-            <h3 className="mt-0">Claimed Evidence</h3>
-            <ul>
-              {detail.evidence.map((ev, i) => (
-                <li key={i}>
-                  {ev.claim} (<code>{ev.source_ref}</code>)
-                </li>
-              ))}
-            </ul>
+            <h3 className="mt-0">{showTech ? "Claimed Evidence (Full)" : "Why the AI decided this"}</h3>
+            {!showTech ? (
+              <p className="subtext">
+                The AI reviewed {detail.evidence.length} signal(s) from this alert to make its
+                decision. Click <strong>Show technical details</strong> above to inspect raw
+                flags and measurements.
+              </p>
+            ) : (
+              <ul>
+                {detail.evidence.map((ev, i) => (
+                  <li key={i}>
+                    {ev.claim} (<code>{ev.source_ref}</code>)
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         </div>
 
