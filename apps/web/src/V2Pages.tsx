@@ -40,6 +40,10 @@ export function SignupPage({
     if (urlToken) {
       setDevToken(urlToken);
       setVerifyToken(urlToken);
+      params.delete("verify_token");
+      const cleanQuery = params.toString();
+      const nextUrl = `${window.location.pathname}${cleanQuery ? `?${cleanQuery}` : ""}`;
+      window.history.replaceState({}, "", nextUrl);
     }
   }, []);
 

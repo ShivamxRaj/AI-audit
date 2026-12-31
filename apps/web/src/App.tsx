@@ -147,7 +147,10 @@ export function App() {
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [authView, setAuthView] = useState<"landing" | "login" | "signup">("landing");
+  const [authView, setAuthView] = useState<"landing" | "login" | "signup">(() => {
+    const params = new URLSearchParams(window.location.search);
+    return params.get("verify_token") ? "signup" : "landing";
+  });
   const [selectedDatasetId, setSelectedDatasetId] = useState<string>("");
   const [refreshKey, setRefreshKey] = useState(0);
   const [isNotFound, setIsNotFound] = useState<boolean>(() => {

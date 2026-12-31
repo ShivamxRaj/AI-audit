@@ -4,6 +4,7 @@ from __future__ import annotations
 import logging
 import smtplib
 from email.message import EmailMessage
+from email.utils import formataddr
 
 from .config import settings
 
@@ -17,7 +18,7 @@ def email_provider_configured() -> bool:
 def _send_via_smtp(to_email: str, subject: str, text_body: str) -> bool:
     from_addr = settings.smtp_from_email or settings.smtp_user
     msg = EmailMessage()
-    msg["From"] = from_addr
+    msg["From"] = from_addr if "<" in from_addr else formataddr(("AI Agent Audit", from_addr))
     msg["To"] = to_email
     msg["Subject"] = subject
     msg.set_content(text_body)
