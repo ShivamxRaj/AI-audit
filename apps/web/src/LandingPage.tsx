@@ -178,9 +178,6 @@ export function LandingPage({ onSignIn, onSignUp }: LandingPageProps) {
                 <span>Side-by-side Recall, FN, and disagreement breakdown</span>
               </li>
             </ul>
-            <button type="button" className="btn lp-btn-lg" onClick={onSignUp}>
-              Get Started
-            </button>
           </div>
         </div>
       </section>
