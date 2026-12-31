@@ -25,7 +25,7 @@ from packages.scorer import compute_metrics  # noqa: E402
 from .config import settings
 from .crypto import encrypt_api_key, key_prefix
 from .db import get_db
-from .mailer import email_provider_configured, send_verification_email
+from .mailer import email_provider_configured, send_password_reset_email, send_verification_email
 from .models import (
     AIProvider,
     AgentRun,
@@ -33,6 +33,7 @@ from .models import (
     Dataset,
     EmailVerificationToken,
     Enterprise,
+    PasswordResetToken,
     TestJob,
     User,
 )
@@ -63,6 +64,15 @@ class VerifyEmailRequest(BaseModel):
 
 class ResendVerificationRequest(BaseModel):
     email: str = Field(min_length=3, max_length=255)
+
+
+class ForgotPasswordRequest(BaseModel):
+    email: str = Field(min_length=3, max_length=255)
+
+
+class ResetPasswordRequest(BaseModel):
+    token: str = Field(min_length=10)
+    new_password: str = Field(min_length=8, max_length=128)
 
 
 class CreateAIProviderRequest(BaseModel):
@@ -193,6 +203,94 @@ def verify_email(payload: VerifyEmailRequest, db: Session = Depends(get_db)):
     record.used_at = _utcnow()
     db.commit()
     return {"verified": True, "email": user.email}
+
+
+@router.post("/auth/forgot-password")
+def forgot_password(payload: ForgotPasswordRequest, db: Session = Depends(get_db)):
+    email = payload.email.strip().lower()
+    user = db.query(User).filter(User.email == email).first()
+    neutral_msg = "If an account exists for this email, a password reset link has been sent."
+    if not user:
+        return {"sent": True, "email_sent": False, "message": neutral_msg, "reset_token_dev_only": None}
+
+    now = _utcnow()
+    one_hour_ago = now - timedelta(hours=1)
+    recent_tokens = (
+        db.query(PasswordResetToken)
+        .filter(
+            PasswordResetToken.user_id == user.id,
+            PasswordResetToken.created_at >= one_hour_ago,
+        )
+        .order_by(PasswordResetToken.created_at.desc())
+        .all()
+    )
+    if recent_tokens:
+        latest = recent_tokens[0].created_at
+        if latest.tzinfo is None:
+            latest = latest.replace(tzinfo=timezone.utc)
+        if (now - latest).total_seconds() < 60:
+            raise HTTPException(
+                status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                detail="Please wait 60 seconds before requesting another password reset email.",
+            )
+    if len(recent_tokens) >= 3:
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Maximum 3 password reset requests per hour reached. Please try again later.",
+        )
+
+    raw_token = secrets.token_urlsafe(24)
+    db.add(
+        PasswordResetToken(
+            user_id=user.id,
+            token_hash=_sha256(raw_token),
+            expires_at=now + timedelta(minutes=30),
+        )
+    )
+    db.commit()
+    email_sent = send_password_reset_email(user.email, raw_token)
+    return {
+        "sent": True,
+        "email_sent": email_sent,
+        "expires_in_minutes": 30,
+        "message": neutral_msg,
+        "reset_token_dev_only": None if email_provider_configured() else raw_token,
+    }
+
+
+@router.post("/auth/reset-password")
+def reset_password(payload: ResetPasswordRequest, db: Session = Depends(get_db)):
+    token_hash = _sha256(payload.token.strip())
+    record = db.query(PasswordResetToken).filter(PasswordResetToken.token_hash == token_hash).first()
+    if not record or record.used_at is not None:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid or already used reset token")
+
+    exp = record.expires_at.replace(tzinfo=timezone.utc) if record.expires_at.tzinfo is None else record.expires_at
+    if exp < _utcnow():
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Reset token has expired")
+
+    user = db.get(User, record.user_id)
+    if not user:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
+
+    now = _utcnow()
+    user.password_hash = hash_password(payload.new_password)
+    user.failed_attempts = 0
+    user.locked_until = None
+    record.used_at = now
+
+    # Invalidate any other outstanding unused reset tokens for this user
+    (
+        db.query(PasswordResetToken)
+        .filter(
+            PasswordResetToken.user_id == user.id,
+            PasswordResetToken.used_at.is_(None),
+            PasswordResetToken.id != record.id,
+        )
+        .update({PasswordResetToken.used_at: now}, synchronize_session=False)
+    )
+    db.commit()
+    return {"reset": True, "email": user.email}
 
 
 def _parse_dataset_bytes(filename: str, raw: bytes) -> list[dict]:

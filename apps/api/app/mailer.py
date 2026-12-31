@@ -39,18 +39,7 @@ def _send_via_smtp(to_email: str, subject: str, text_body: str) -> bool:
         return False
 
 
-def send_verification_email(to_email: str, raw_token: str) -> bool:
-    """Send a 30-minute single-use verification email via SMTP (preferred) or Resend API."""
-    verify_url = f"{settings.app_base_url.rstrip('/')}/?verify_token={raw_token}"
-    subject = "Verify your AI Agent Audit email"
-    text_body = (
-        "Welcome to AI Agent Audit.\n\n"
-        "Verify your email address using this single-use link (expires in 30 minutes):\n"
-        f"{verify_url}\n\n"
-        f"Or enter this verification code manually:\n{raw_token}\n\n"
-        "If you did not create this account, you can safely ignore this email."
-    )
-
+def _send_email(to_email: str, subject: str, text_body: str) -> bool:
     if settings.smtp_host and settings.smtp_user and settings.smtp_password:
         return _send_via_smtp(to_email, subject, text_body)
 
@@ -80,5 +69,33 @@ def send_verification_email(to_email: str, raw_token: str) -> bool:
             return False
         return True
     except Exception as exc:
-        logger.warning("Failed to send verification email via Resend: %s", type(exc).__name__)
+        logger.warning("Failed to send email via Resend: %s", type(exc).__name__)
         return False
+
+
+def send_verification_email(to_email: str, raw_token: str) -> bool:
+    """Send a 30-minute single-use verification email via SMTP (preferred) or Resend API."""
+    verify_url = f"{settings.app_base_url.rstrip('/')}/?verify_token={raw_token}"
+    subject = "Verify your AI Agent Audit email"
+    text_body = (
+        "Welcome to AI Agent Audit.\n\n"
+        "Verify your email address using this single-use link (expires in 30 minutes):\n"
+        f"{verify_url}\n\n"
+        f"Or enter this verification code manually:\n{raw_token}\n\n"
+        "If you did not create this account, you can safely ignore this email."
+    )
+    return _send_email(to_email, subject, text_body)
+
+
+def send_password_reset_email(to_email: str, raw_token: str) -> bool:
+    """Send a 30-minute single-use password reset email via SMTP (preferred) or Resend API."""
+    reset_url = f"{settings.app_base_url.rstrip('/')}/?reset_token={raw_token}"
+    subject = "Reset your AI Agent Audit password"
+    text_body = (
+        "We received a request to reset your AI Agent Audit password.\n\n"
+        "Use this single-use link to choose a new password (expires in 30 minutes):\n"
+        f"{reset_url}\n\n"
+        f"Or enter this reset code manually:\n{raw_token}\n\n"
+        "If you did not request a password reset, you can safely ignore this email — your password will stay unchanged."
+    )
+    return _send_email(to_email, subject, text_body)

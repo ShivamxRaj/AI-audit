@@ -252,6 +252,220 @@ export function SignupPage({
   );
 }
 
+export function ForgotPasswordPage({
+  onBack,
+  onGoLogin,
+}: {
+  onBack: () => void;
+  onGoLogin: () => void;
+}) {
+  const [step, setStep] = useState<"request" | "reset" | "done">("request");
+  const [email, setEmail] = useState("");
+  const [token, setToken] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [infoMessage, setInfoMessage] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const urlToken = params.get("reset_token");
+    if (urlToken) {
+      setToken(urlToken);
+      setStep("reset");
+      params.delete("reset_token");
+      const cleanQuery = params.toString();
+      const nextUrl = `${window.location.pathname}${cleanQuery ? `?${cleanQuery}` : ""}`;
+      window.history.replaceState({}, "", nextUrl);
+    }
+  }, []);
+
+  const handleRequest = async (e: FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setInfoMessage(null);
+    setSubmitting(true);
+    try {
+      const res = await api.forgotPassword(email.trim());
+      if (res.reset_token_dev_only) {
+        setToken(res.reset_token_dev_only);
+      }
+      setInfoMessage(
+        res.message || "If an account exists for this email, a password reset link has been sent.",
+      );
+      setStep("reset");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not send reset email");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleReset = async (e: FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    if (newPassword !== confirmPassword) {
+      setError("Passwords do not match.");
+      return;
+    }
+    setSubmitting(true);
+    try {
+      await api.resetPassword(token.trim(), newPassword);
+      setStep("done");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Password reset failed");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="login-shell">
+      <section className="login-brand-panel" aria-label="Product overview">
+        <div className="login-brand-head">
+          <BrandLogo variant="blue-panel" />
+        </div>
+
+        <div className="login-illustration-wrap">
+          <img
+            src="/login-hero.png"
+            alt="Team auditing AI security agent access"
+            className="login-illustration"
+          />
+        </div>
+
+        <div className="login-brand-foot">
+          Single-use encrypted reset links keep your workspace secure.
+        </div>
+      </section>
+
+      <section className="login-form-panel">
+        <div className="login-card">
+          <button type="button" className="login-back-link" onClick={onBack}>
+            Back to sign in
+          </button>
+
+          {step === "done" ? (
+            <div>
+              <h2 className="login-title">Password updated</h2>
+              <p className="login-subtitle">
+                Your new password is saved and your account is ready.
+              </p>
+              <button type="button" className="btn login-submit" onClick={onGoLogin}>
+                Continue to Sign in
+              </button>
+            </div>
+          ) : step === "reset" ? (
+            <div>
+              <h2 className="login-title">Set new password</h2>
+              <p className="login-subtitle">
+                Enter the reset code from your email (expires in 30 minutes) and choose a new password.
+              </p>
+              {infoMessage && <div className="ok-text">{infoMessage}</div>}
+              <form onSubmit={handleReset} className="stack-form">
+                <div className="field-group">
+                  <label className="field-label" htmlFor="reset-token">Reset code</label>
+                  <input
+                    id="reset-token"
+                    className="field-input"
+                    type="text"
+                    placeholder="Paste code from email"
+                    value={token}
+                    onChange={(e) => setToken(e.target.value)}
+                    required
+                  />
+                </div>
+                <div className="field-group">
+                  <label className="field-label" htmlFor="reset-pass">New password</label>
+                  <div className="password-wrap">
+                    <input
+                      id="reset-pass"
+                      className="field-input"
+                      type={showPassword ? "text" : "password"}
+                      autoComplete="new-password"
+                      placeholder="Minimum 8 characters"
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                      required
+                      minLength={8}
+                    />
+                    <button
+                      type="button"
+                      className="password-toggle"
+                      aria-label={showPassword ? "Hide password" : "Show password"}
+                      onClick={() => setShowPassword((v) => !v)}
+                    >
+                      {showPassword ? "Hide" : "Show"}
+                    </button>
+                  </div>
+                </div>
+                <div className="field-group">
+                  <label className="field-label" htmlFor="reset-confirm">Confirm password</label>
+                  <input
+                    id="reset-confirm"
+                    className="field-input"
+                    type={showPassword ? "text" : "password"}
+                    autoComplete="new-password"
+                    placeholder="Re-enter new password"
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    required
+                    minLength={8}
+                  />
+                </div>
+                {error && <div className="login-error" role="alert">{error}</div>}
+                <button type="submit" className="btn login-submit" disabled={submitting}>
+                  {submitting ? "Updating..." : "Update password"}
+                </button>
+              </form>
+              <p className="login-note">
+                Need a new code?{" "}
+                <button type="button" className="link-inline" onClick={() => setStep("request")}>
+                  Send again
+                </button>
+              </p>
+            </div>
+          ) : (
+            <div>
+              <h2 className="login-title">Forgot password?</h2>
+              <p className="login-subtitle">
+                Enter your work email and we’ll send a single-use reset link (valid for 30 minutes).
+              </p>
+              <form onSubmit={handleRequest} className="stack-form">
+                <div className="field-group">
+                  <label className="field-label" htmlFor="fp-email">Email address</label>
+                  <input
+                    id="fp-email"
+                    className="field-input"
+                    type="email"
+                    autoComplete="email"
+                    placeholder="name@company.com"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    required
+                  />
+                </div>
+                {error && <div className="login-error" role="alert">{error}</div>}
+                <button type="submit" className="btn login-submit" disabled={submitting}>
+                  {submitting ? "Sending..." : "Send reset link"}
+                </button>
+              </form>
+              <p className="login-note">
+                Already have a reset code?{" "}
+                <button type="button" className="link-inline" onClick={() => setStep("reset")}>
+                  Enter code
+                </button>
+              </p>
+            </div>
+          )}
+        </div>
+      </section>
+    </div>
+  );
+}
+
 export function DatasetsPage({
   user,
   refreshKey,

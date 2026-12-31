@@ -211,6 +211,22 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ email }),
     }),
+  forgotPassword: (email: string) =>
+    request<{
+      sent: boolean;
+      email_sent?: boolean;
+      expires_in_minutes?: number;
+      message?: string;
+      reset_token_dev_only?: string | null;
+    }>("/api/v1/auth/forgot-password", {
+      method: "POST",
+      body: JSON.stringify({ email }),
+    }),
+  resetPassword: (token: string, new_password: string) =>
+    request<{ reset: boolean; email: string }>("/api/v1/auth/reset-password", {
+      method: "POST",
+      body: JSON.stringify({ token, new_password }),
+    }),
   logout: () => request<{ status: string }>("/api/v1/auth/logout", { method: "POST" }),
   listRuns: (params: { outcome_class?: string; case_id?: string; limit?: number; offset?: number }) => {
     const q = new URLSearchParams();

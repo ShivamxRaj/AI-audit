@@ -15,6 +15,7 @@ import {
   AIProvidersPage,
   ComparePage,
   DatasetsPage,
+  ForgotPasswordPage,
   RunTestPage,
   SignupPage,
 } from "./V2Pages";
@@ -147,9 +148,11 @@ export function App() {
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [authView, setAuthView] = useState<"landing" | "login" | "signup">(() => {
+  const [authView, setAuthView] = useState<"landing" | "login" | "signup" | "forgot">(() => {
     const params = new URLSearchParams(window.location.search);
-    return params.get("verify_token") ? "signup" : "landing";
+    if (params.get("reset_token")) return "forgot";
+    if (params.get("verify_token")) return "signup";
+    return "landing";
   });
   const [selectedDatasetId, setSelectedDatasetId] = useState<string>("");
   const [refreshKey, setRefreshKey] = useState(0);
@@ -243,10 +246,19 @@ export function App() {
         />
       );
     }
+    if (authView === "forgot") {
+      return (
+        <ForgotPasswordPage
+          onBack={() => setAuthView("login")}
+          onGoLogin={() => setAuthView("login")}
+        />
+      );
+    }
     return (
       <LoginPage
         onLogin={(u) => setUser(u)}
         onBack={() => setAuthView("landing")}
+        onForgotPassword={() => setAuthView("forgot")}
       />
     );
   }
@@ -592,9 +604,11 @@ export function App() {
 function LoginPage({
   onLogin,
   onBack,
+  onForgotPassword,
 }: {
   onLogin: (user: User) => void;
   onBack: () => void;
+  onForgotPassword: () => void;
 }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -692,6 +706,11 @@ function LoginPage({
               {submitting ? "Signing in..." : "Sign in"}
             </button>
           </form>
+          <p className="login-note">
+            <button type="button" className="link-inline" onClick={onForgotPassword}>
+              Forgot password?
+            </button>
+          </p>
           <p className="login-note">
             Need an account? Contact your workspace administrator.
           </p>

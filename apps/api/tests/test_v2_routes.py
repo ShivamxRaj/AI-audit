@@ -381,3 +381,54 @@ def test_cross_tenant_agent_keys_and_run_ingest_isolation(client: TestClient) ->
     )
     assert collision.status_code == 409
 
+
+def test_forgot_and_reset_password_flow(client: TestClient) -> None:
+    _signup_and_login(client, "Theta Corp", "theta@corp.example", "OldPassword123!")
+    client.post("/api/v1/auth/logout")
+
+    # Unknown email must return neutral 200 (no account enumeration)
+    unknown = client.post("/api/v1/auth/forgot-password", json={"email": "nobody@corp.example"})
+    assert unknown.status_code == 200
+    assert unknown.json()["reset_token_dev_only"] is None
+
+    # Valid email generates single-use token
+    req = client.post("/api/v1/auth/forgot-password", json={"email": "theta@corp.example"})
+    assert req.status_code == 200
+    token = req.json()["reset_token_dev_only"]
+    assert token
+
+    # Cooldown enforces 429 within 60 seconds
+    too_soon = client.post("/api/v1/auth/forgot-password", json={"email": "theta@corp.example"})
+    assert too_soon.status_code == 429
+
+    # Reset password succeeds
+    reset = client.post(
+        "/api/v1/auth/reset-password",
+        json={"token": token, "new_password": "NewPassword456!"},
+    )
+    assert reset.status_code == 200
+    assert reset.json()["reset"] is True
+
+    # Reusing the same token MUST fail
+    reused = client.post(
+        "/api/v1/auth/reset-password",
+        json={"token": token, "new_password": "AnotherPassword789!"},
+    )
+    assert reused.status_code == 400
+
+    # Old password rejected, new password accepted
+    assert (
+        client.post(
+            "/api/v1/auth/login",
+            json={"email": "theta@corp.example", "password": "OldPassword123!"},
+        ).status_code
+        == 401
+    )
+    assert (
+        client.post(
+            "/api/v1/auth/login",
+            json={"email": "theta@corp.example", "password": "NewPassword456!"},
+        ).status_code
+        == 200
+    )
+
