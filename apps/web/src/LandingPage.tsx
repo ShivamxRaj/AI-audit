@@ -362,8 +362,8 @@ export function LandingPage({ onSignIn, onSignUp }: LandingPageProps) {
         </div>
         <div className="lp-footer-meta">
           <span>AI Agent Audit &amp; Accuracy Dashboard</span>
-          <a href="mailto:support@grizontech.com" className="lp-footer-email">
-            support@grizontech.com
+          <a href="mailto:team@grizon.in" className="lp-footer-email">
+            team@grizon.in
           </a>
         </div>
       </footer>
