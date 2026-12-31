@@ -784,33 +784,37 @@ function RunListPage({
       </div>
 
       <div className="card">
-        <div className="filter-pills">
-          {[
-            { label: "All", value: "" },
-            { label: "Attack caught", value: "TP" },
-            { label: "Missed attack", value: "FN" },
-            { label: "False alarm", value: "FP" },
-            { label: "Normal activity", value: "TN" },
-            { label: "Could not check", value: "unscored" },
-          ].map((pill) => (
-            <button
-              key={pill.label}
-              type="button"
-              className={`pill ${outcomeClass === pill.value ? "active" : ""}`}
-              onClick={() => onOutcomeChange(pill.value)}
-            >
-              {pill.label}
-            </button>
-          ))}
-        </div>
-        <div className="controls">
-          <input
-            type="text"
-            placeholder="Search by Case ID..."
-            value={caseId}
-            onChange={(e) => setCaseId(e.target.value)}
-          />
-        </div>
+        {(total > 0 || outcomeClass || caseId) && (
+          <>
+            <div className="filter-pills">
+              {[
+                { label: "All", value: "" },
+                { label: "Attack caught", value: "TP" },
+                { label: "Missed attack", value: "FN" },
+                { label: "False alarm", value: "FP" },
+                { label: "Normal activity", value: "TN" },
+                { label: "Could not check", value: "unscored" },
+              ].map((pill) => (
+                <button
+                  key={pill.label}
+                  type="button"
+                  className={`pill ${outcomeClass === pill.value ? "active" : ""}`}
+                  onClick={() => onOutcomeChange(pill.value)}
+                >
+                  {pill.label}
+                </button>
+              ))}
+            </div>
+            <div className="controls">
+              <input
+                type="text"
+                placeholder="Search by Case ID..."
+                value={caseId}
+                onChange={(e) => setCaseId(e.target.value)}
+              />
+            </div>
+          </>
+        )}
         {error && <div className="error-text">{error}</div>}
         {runs.length === 0 ? (
           !caseId && !outcomeClass ? (
