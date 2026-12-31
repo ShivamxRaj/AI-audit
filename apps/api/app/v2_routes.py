@@ -25,7 +25,7 @@ from packages.scorer import compute_metrics  # noqa: E402
 from .config import settings
 from .crypto import encrypt_api_key, key_prefix
 from .db import get_db
-from .mailer import send_verification_email
+from .mailer import email_provider_configured, send_verification_email
 from .models import (
     AIProvider,
     AgentRun,
@@ -116,7 +116,7 @@ def signup(payload: SignupRequest, db: Session = Depends(get_db)):
         "email_verified": False,
         "email_sent": email_sent,
         "expires_in_minutes": 30,
-        "verification_token_dev_only": None if settings.resend_api_key else raw_token,
+        "verification_token_dev_only": None if email_provider_configured() else raw_token,
     }
 
 
@@ -170,7 +170,7 @@ def resend_verification(payload: ResendVerificationRequest, db: Session = Depend
         "sent": True,
         "email_sent": email_sent,
         "expires_in_minutes": 30,
-        "verification_token_dev_only": None if settings.resend_api_key else raw_token,
+        "verification_token_dev_only": None if email_provider_configured() else raw_token,
     }
 
 

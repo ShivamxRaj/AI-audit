@@ -29,6 +29,12 @@ class Settings:
     max_calls_per_job: int = int(os.getenv("MAX_CALLS_PER_JOB", "500"))
     resend_api_key: str = os.getenv("RESEND_API_KEY", "")
     resend_from_email: str = os.getenv("RESEND_FROM_EMAIL", "onboarding@resend.dev")
+    smtp_host: str = os.getenv("SMTP_HOST", "")
+    smtp_port: int = int(os.getenv("SMTP_PORT", "465"))
+    smtp_user: str = os.getenv("SMTP_USER", "")
+    smtp_password: str = os.getenv("SMTP_PASSWORD", "")
+    smtp_from_email: str = os.getenv("SMTP_FROM_EMAIL", "")
+    smtp_use_ssl: bool = os.getenv("SMTP_USE_SSL", "true").lower() == "true"
     app_base_url: str = os.getenv("APP_BASE_URL", "https://13.127.67.103.sslip.io")
 
 
