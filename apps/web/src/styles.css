@@ -2397,3 +2397,9 @@ button.back-link-btn svg {
   width: 17px;
   height: 17px;
 }
+
+.forgot-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 4px;
+}

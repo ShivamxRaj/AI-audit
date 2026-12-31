@@ -128,7 +128,7 @@ export function SignupPage({
       <section className="login-form-panel">
         <div className="login-card">
           <button type="button" className="login-back-link" onClick={onBack}>
-            Back to overview
+            ← Back to overview
           </button>
 
           {verifiedEmail ? (

@@ -649,7 +649,7 @@ function LoginPage({
       <section className="login-form-panel">
         <div className="login-card">
           <button type="button" className="login-back-link" onClick={onBack}>
-            Back to overview
+            ← Back to overview
           </button>
           <h2 className="login-title">Sign in</h2>
           <p className="login-subtitle">Enter your account credentials to continue.</p>
@@ -700,17 +700,17 @@ function LoginPage({
                   )}
                 </button>
               </div>
+              <div className="forgot-row">
+                <button type="button" className="link-inline" onClick={onForgotPassword}>
+                  Forgot password?
+                </button>
+              </div>
             </div>
             {error && <div className="login-error" role="alert">{error}</div>}
             <button type="submit" className="btn login-submit" disabled={submitting}>
               {submitting ? "Signing in..." : "Sign in"}
             </button>
           </form>
-          <p className="login-note">
-            <button type="button" className="link-inline" onClick={onForgotPassword}>
-              Forgot password?
-            </button>
-          </p>
           <p className="login-note">
             Need an account? Contact your workspace administrator.
           </p>
