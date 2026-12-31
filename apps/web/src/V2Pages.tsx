@@ -259,7 +259,7 @@ export function ForgotPasswordPage({
   onBack: () => void;
   onGoLogin: () => void;
 }) {
-  const [step, setStep] = useState<"request" | "reset" | "done">("request");
+  const [step, setStep] = useState<"request" | "sent" | "reset" | "done">("request");
   const [email, setEmail] = useState("");
   const [token, setToken] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -289,13 +289,15 @@ export function ForgotPasswordPage({
     setSubmitting(true);
     try {
       const res = await api.forgotPassword(email.trim());
-      if (res.reset_token_dev_only) {
-        setToken(res.reset_token_dev_only);
-      }
       setInfoMessage(
         res.message || "If an account exists for this email, a password reset link has been sent.",
       );
-      setStep("reset");
+      if (res.reset_token_dev_only) {
+        setToken(res.reset_token_dev_only);
+        setStep("reset");
+      } else {
+        setStep("sent");
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not send reset email");
     } finally {
@@ -306,6 +308,10 @@ export function ForgotPasswordPage({
   const handleReset = async (e: FormEvent) => {
     e.preventDefault();
     setError(null);
+    if (!token.trim()) {
+      setError("Reset link is missing or expired. Please request a new one.");
+      return;
+    }
     if (newPassword !== confirmPassword) {
       setError("Passwords do not match.");
       return;
@@ -357,26 +363,26 @@ export function ForgotPasswordPage({
                 Continue to Sign in
               </button>
             </div>
+          ) : step === "sent" ? (
+            <div>
+              <h2 className="login-title">Check your email</h2>
+              <p className="ok-text">
+                {infoMessage || "If an account exists for this email, a password reset link has been sent."}
+              </p>
+              <p className="login-note">
+                Open the link in your email to set a new password (valid for 30 minutes).
+              </p>
+              <p className="login-note">
+                Didn’t get it?{" "}
+                <button type="button" className="link-inline" onClick={() => setStep("request")}>
+                  Send again
+                </button>
+              </p>
+            </div>
           ) : step === "reset" ? (
             <div>
               <h2 className="login-title">Set new password</h2>
-              <p className="login-subtitle">
-                Enter the reset code from your email (expires in 30 minutes) and choose a new password.
-              </p>
-              {infoMessage && <div className="ok-text">{infoMessage}</div>}
               <form onSubmit={handleReset} className="stack-form">
-                <div className="field-group">
-                  <label className="field-label" htmlFor="reset-token">Reset code</label>
-                  <input
-                    id="reset-token"
-                    className="field-input"
-                    type="text"
-                    placeholder="Paste code from email"
-                    value={token}
-                    onChange={(e) => setToken(e.target.value)}
-                    required
-                  />
-                </div>
                 <div className="field-group">
                   <label className="field-label" htmlFor="reset-pass">New password</label>
                   <div className="password-wrap">
@@ -432,7 +438,7 @@ export function ForgotPasswordPage({
                 </button>
               </form>
               <p className="login-note">
-                Need a new code?{" "}
+                Link expired?{" "}
                 <button type="button" className="link-inline" onClick={() => setStep("request")}>
                   Send again
                 </button>
@@ -442,7 +448,7 @@ export function ForgotPasswordPage({
             <div>
               <h2 className="login-title">Forgot password?</h2>
               <p className="login-subtitle">
-                Enter your work email and we’ll send a single-use reset link (valid for 30 minutes).
+                Enter your work email and we’ll send a reset link.
               </p>
               <form onSubmit={handleRequest} className="stack-form">
                 <div className="field-group">
@@ -463,12 +469,6 @@ export function ForgotPasswordPage({
                   {submitting ? "Sending..." : "Send reset link"}
                 </button>
               </form>
-              <p className="login-note">
-                Already have a reset code?{" "}
-                <button type="button" className="link-inline" onClick={() => setStep("reset")}>
-                  Enter code
-                </button>
-              </p>
             </div>
           )}
         </div>

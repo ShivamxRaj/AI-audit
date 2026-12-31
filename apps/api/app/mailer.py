@@ -93,9 +93,8 @@ def send_password_reset_email(to_email: str, raw_token: str) -> bool:
     subject = "Reset your AI Agent Audit password"
     text_body = (
         "We received a request to reset your AI Agent Audit password.\n\n"
-        "Use this single-use link to choose a new password (expires in 30 minutes):\n"
+        "Click the link below to set a new password (valid for 30 minutes, single-use):\n"
         f"{reset_url}\n\n"
-        f"Or enter this reset code manually:\n{raw_token}\n\n"
-        "If you did not request a password reset, you can safely ignore this email — your password will stay unchanged."
+        "If you did not request a password reset, you can safely ignore this email."
     )
     return _send_email(to_email, subject, text_body)
