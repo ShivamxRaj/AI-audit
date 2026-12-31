@@ -189,7 +189,7 @@ export const api = {
       user_id: string;
       email: string;
       email_verified: boolean;
-      verification_token_dev_only: string;
+      verification_token_dev_only: string | null;
     }>("/api/v1/auth/signup", {
       method: "POST",
       body: JSON.stringify(payload),

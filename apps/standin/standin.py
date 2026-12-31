@@ -191,7 +191,7 @@ def build_deepseek_run_payload(
     evidence: list[dict] = []
 
     owns_client = http_client is None
-    client = http_client or httpx.Client(timeout=30.0)
+    client = http_client or httpx.Client(timeout=30.0, follow_redirects=False)
     try:
         resp = client.post(
             f"{base_url.rstrip('/')}/chat/completions",

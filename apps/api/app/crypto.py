@@ -16,6 +16,8 @@ from .config import settings
 def _derive_fernet(master_key: str | None = None) -> Fernet:
     raw = (master_key if master_key is not None else settings.master_encryption_key).strip()
     if not raw:
+        if settings.cookie_secure:
+            raise RuntimeError("MASTER_ENCRYPTION_KEY must be set in production")
         # Derive a deterministic dev-only key ONLY when unset locally; demo/prod MUST set MASTER_ENCRYPTION_KEY.
         raw = settings.session_secret
     try:

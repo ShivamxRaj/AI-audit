@@ -173,6 +173,15 @@ def _ensure_v2_columns() -> None:
                         f"DEFAULT '{DEFAULT_TENANT_ID}'"
                     )
                 )
+        if "agent_keys" in tables:
+            cols = {c["name"] for c in inspector.get_columns("agent_keys")}
+            if "tenant_id" not in cols:
+                conn.execute(
+                    text(
+                        f"ALTER TABLE agent_keys ADD COLUMN tenant_id VARCHAR(64) NOT NULL "
+                        f"DEFAULT '{DEFAULT_TENANT_ID}'"
+                    )
+                )
 
 
 @asynccontextmanager
@@ -305,6 +314,8 @@ async def security_headers_and_size_limit(request: Request, call_next):
     )
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "no-referrer"
+    response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
     return response
 
 
@@ -380,12 +391,14 @@ def ingest_run(
     payload: RunIngestRequest,
     response: Response,
     idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
-    _agent_key: AgentKey = Depends(require_agent_key),
+    agent_key: AgentKey = Depends(require_agent_key),
     db: Session = Depends(get_db),
 ):
     effective_run_id = idempotency_key or payload.run_id
     existing = db.get(AgentRun, effective_run_id)
     if existing is not None:
+        if existing.tenant_id != agent_key.tenant_id:
+            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Run ID already exists")
         response.status_code = status.HTTP_200_OK
         return {"run_id": existing.run_id, "outcome_class": existing.outcome_class, "idempotent": True}
 
@@ -409,6 +422,7 @@ def ingest_run(
 
     run = AgentRun(
         run_id=effective_run_id,
+        tenant_id=agent_key.tenant_id,
         agent_id=payload.agent_id,
         agent_version=payload.agent_version,
         case_id=case.case_id if case else None,
@@ -431,6 +445,7 @@ def ingest_run(
             agent_version=payload.agent_version,
             dataset_id=case.dataset_id,
             dataset_version=case.dataset_version,
+            tenant_id=agent_key.tenant_id,
         )
 
     db.commit()
@@ -696,6 +711,7 @@ def admin_create_agent_key(
 ):
     raw_key, prefix, key_hash = generate_agent_key()
     key = AgentKey(
+        tenant_id=admin.tenant_id,
         name=payload.name,
         prefix=prefix,
         key_hash=key_hash,
@@ -717,10 +733,15 @@ def admin_create_agent_key(
 
 @app.get("/api/v1/admin/agent-keys")
 def admin_list_agent_keys(
-    _admin: User = Depends(require_role("admin")),
+    admin: User = Depends(require_role("admin")),
     db: Session = Depends(get_db),
 ):
-    keys = db.query(AgentKey).order_by(AgentKey.created_at.desc()).all()
+    keys = (
+        db.query(AgentKey)
+        .filter(AgentKey.tenant_id == admin.tenant_id)
+        .order_by(AgentKey.created_at.desc())
+        .all()
+    )
     return {
         "items": [
             {
@@ -741,7 +762,11 @@ def admin_revoke_agent_key(
     admin: User = Depends(require_role("admin")),
     db: Session = Depends(get_db),
 ):
-    key = db.get(AgentKey, key_id)
+    key = (
+        db.query(AgentKey)
+        .filter(AgentKey.id == key_id, AgentKey.tenant_id == admin.tenant_id)
+        .first()
+    )
     if not key:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Key not found")
     key.revoked_at = _utcnow()

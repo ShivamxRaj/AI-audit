@@ -116,7 +116,14 @@ def process_one_job(db: Session, http_client=None, max_retries: int = 1, resolve
 
                 assert payload is not None
                 outcome = classify_run(case.gold_label, payload["predicted_label"], payload["status"])
-                run_id = payload["run_id"] or str(uuid.uuid4())
+                # Scope run_id to tenant_id so two enterprises using the same agent name/model
+                # on the shared default benchmark never collide or silently drop runs.
+                run_id = str(
+                    uuid.uuid5(
+                        uuid.NAMESPACE_URL,
+                        f"{job.tenant_id}:{agent_id}:{provider.model}:{case.case_id}",
+                    )
+                )
                 if db.get(AgentRun, run_id) is None:
                     db.add(
                         AgentRun(

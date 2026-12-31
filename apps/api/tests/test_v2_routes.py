@@ -325,3 +325,59 @@ def test_new_enterprise_sees_zero_runs_and_scores_and_cannot_guess_run_id(test_e
         == 404
     )
 
+
+def test_cross_tenant_agent_keys_and_run_ingest_isolation(client: TestClient) -> None:
+    _signup_and_login(client, "Zeta Corp", "zeta@corp.example", "ZetaPass123!")
+    created = client.post("/api/v1/admin/agent-keys", json={"name": "zeta-key"})
+    assert created.status_code == 201
+    zeta_key_id = created.json()["id"]
+    zeta_raw_key = created.json()["key"]
+
+    ingest = client.post(
+        "/api/v1/runs",
+        headers={"Authorization": f"Bearer {zeta_raw_key}"},
+        json={
+            "schema_version": 1,
+            "run_id": "zeta-run-001",
+            "agent_id": "zeta-agent",
+            "agent_version": "1.0",
+            "case_id": None,
+            "started_at": "2026-12-31T10:00:00Z",
+            "ended_at": "2026-12-31T10:00:01Z",
+            "status": "ok",
+            "predicted_label": "attack",
+            "confidence": 0.9,
+            "steps": [],
+            "evidence": [],
+        },
+    )
+    assert ingest.status_code == 201
+
+    # Switch to another enterprise — must NOT list/revoke Zeta's key or probe Zeta's run_id
+    client.post("/api/v1/auth/logout")
+    _signup_and_login(client, "Eta Corp", "eta@corp.example", "EtaPass123!")
+
+    assert client.get("/api/v1/admin/agent-keys").json()["items"] == []
+    assert client.post(f"/api/v1/admin/agent-keys/{zeta_key_id}/revoke").status_code == 404
+
+    eta_key = client.post("/api/v1/admin/agent-keys", json={"name": "eta-key"}).json()["key"]
+    collision = client.post(
+        "/api/v1/runs",
+        headers={"Authorization": f"Bearer {eta_key}"},
+        json={
+            "schema_version": 1,
+            "run_id": "zeta-run-001",
+            "agent_id": "eta-agent",
+            "agent_version": "1.0",
+            "case_id": None,
+            "started_at": "2026-12-31T10:00:00Z",
+            "ended_at": "2026-12-31T10:00:01Z",
+            "status": "ok",
+            "predicted_label": "benign",
+            "confidence": 0.9,
+            "steps": [],
+            "evidence": [],
+        },
+    )
+    assert collision.status_code == 409
+
